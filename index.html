@@ -180,6 +180,15 @@ label.lb{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
 .breathe{animation:breathe 4s ease-in-out infinite;transform-origin:100px 280px}
 @keyframes breathe{50%{transform:translateY(-1.5px)}}
 .eyeg{animation:eye 3s ease-in-out infinite}
+/* 이미지 캐릭터 */
+.art{position:relative;height:100%;aspect-ratio:2/3;margin:0 auto}
+.art img{position:relative;display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;
+  filter:drop-shadow(0 0 5px rgba(79,195,255,.35));animation:imgb 4s ease-in-out infinite}
+.art .halo{position:absolute;inset:10% 6% 3%;background:radial-gradient(ellipse at 50% 58%,var(--ac),transparent 66%);filter:blur(16px);animation:halo 2.6s ease-in-out infinite}
+.art::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:5%;background:radial-gradient(ellipse,rgba(0,0,0,.7),transparent 70%)}
+@keyframes imgb{50%{transform:translateY(-1%)}}
+@keyframes halo{50%{transform:scale(1.05);filter:blur(20px)}}
+.gallery .art{height:130px}
 @keyframes eye{50%{opacity:.6}}
 
 /* wave (urge) */
@@ -194,7 +203,7 @@ label.lb{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
 .blabels{display:flex;gap:4px;font-size:9px;color:var(--muted);text-align:center}
 .blabels span{flex:1}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.gallery div{text-align:center;border:1px solid rgba(79,195,255,.2);border-radius:4px;padding:6px 0;background:var(--panel2)}
+.gallery>div{text-align:center;border:1px solid rgba(79,195,255,.2);border-radius:4px;padding:6px 0;background:var(--panel2)}
 .gallery svg{height:120px;overflow:visible}
 .gallery b{font-family:var(--num)}
 ul.sci{padding-left:18px;margin:6px 0}
@@ -736,6 +745,15 @@ function charSVG(ri, uid='c'){
   return `<svg viewBox="0 -10 200 310" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
 }
 
+/* 이미지 캐릭터 (chars 폴더) · 이미지를 못 불러오면 SVG 캐릭터로 대체 */
+const CHAR_IMG = ['E','D','C','B','A','S'].map(r=>`chars/rank-${r}.webp`);
+function charArt(ri, uid='c'){
+  const col = ri===5 ? '#9b6bff' : RANKS[ri].col;
+  const op = [0,.35,.45,.6,.7,.85][ri];
+  return `<div class="art" style="--ac:${col}"><div class="halo" style="opacity:${op}"></div>`
+    + `<img src="${CHAR_IMG[ri]}" alt="${RANKS[ri].r} 랭크 캐릭터" draggable="false" onerror="this.parentNode.outerHTML=charSVG(${ri},'${uid}fb')"></div>`;
+}
+
 /* =========================================================
    9. 공통 UI
    ========================================================= */
@@ -897,7 +915,7 @@ function renderAnalysis(){
     if(hb.length) why.push(`끊고 싶은 습관은 의지보다 <b>환경을 바꾸는 퀘스트</b>(마찰 만들기)부터 시작해요.`);
     why.push(`하루 <b>${n}개</b> 퀘스트 + 메인 퀘스트. 최근 7일 달성률이 50% 아래로 떨어지면 자동으로 한 단계 쉬워져요.`);
     $('#app').innerHTML = `<div style="height:2vh"></div>`
-    + win('PLAYER ANALYSIS', `<div class="charbox" style="height:220px">${charSVG(0,'an')}</div>
+    + win('PLAYER ANALYSIS', `<div class="charbox" style="height:220px">${charArt(0,'an')}</div>
       <div style="text-align:center"><div class="chap">PLAYER</div><h2 class="glow" style="font-size:24px">${esc(p.name)}</h2>
       <span class="rank" style="color:${RANKS[0].col}">E</span> <span class="muted small">Lv.1 · ${RANKS[0].title}</span></div>
       ${radar(st)}
@@ -950,7 +968,7 @@ function renderStatus(){
   const p=p_(), ri=rankIdx(S.level), R=RANKS[ri], di=dayIndex(today());
   const st=Object.fromEntries(Object.keys(STATS).map(k=>[k,statVal(k)]));
   $('#app').innerHTML = win('STATUS', `
-    <div class="charbox">${charSVG(ri,'st')}</div>
+    <div class="charbox">${charArt(ri,'st')}</div>
     <div class="lvl"><div><div class="chap">PLAYER</div><div style="font-size:20px;font-weight:900">${esc(p.name)}</div><div class="small muted">칭호 · ${R.title}</div></div>
       <div style="text-align:right"><span class="rank" style="color:${R.col};text-shadow:0 0 12px ${R.col}">${R.r}</span><div class="n gold">Lv.${S.level}</div></div></div>
     <div class="xpbar"><i style="width:${S.xp/need(S.level)*100}%"></i></div>
@@ -1084,7 +1102,7 @@ function levelUp(fromLv, fromRank){
   const el=document.createElement('div'); el.className='lvup';
   el.innerHTML = `<div class="small glow" style="letter-spacing:.3em;font-family:var(--num)">${rankUp?'RANK UP':'LEVEL UP'}</div>
     <div class="big">${rankUp?`${RANKS[fromRank].r} → ${RANKS[ri].r}`:`Lv.${S.level}`}</div>
-    ${rankUp?`<div class="charbox">${charSVG(ri,'lu')}</div><div class="glow" style="font-weight:700">칭호 획득 · ${RANKS[ri].title}</div>`:`<p class="muted">Lv.${fromLv} → Lv.${S.level} · 모든 능력이 성장했습니다</p>`}
+    ${rankUp?`<div class="charbox">${charArt(ri,'lu')}</div><div class="glow" style="font-weight:700">칭호 획득 · ${RANKS[ri].title}</div>`:`<p class="muted">Lv.${fromLv} → Lv.${S.level} · 모든 능력이 성장했습니다</p>`}
     <p class="small muted" style="margin-top:20px">화면을 터치해 닫기</p>`;
   el.onclick=()=>{ el.remove(); render(); };
   document.body.appendChild(el); if(navigator.vibrate) navigator.vibrate(rankUp?[80,60,160]:60);
@@ -1102,7 +1120,7 @@ function renderLog(){
   + win('SUMMARY', `<div class="kv"><div><b>${S.log.filter(l=>l.id!=='urge').length}</b><span>완료한 퀘스트</span></div><div><b>${S.urges||0}</b><span>이겨낸 충동</span></div><div><b>${S.total}</b><span>누적 XP</span></div></div>
       <div class="chips" style="margin-top:12px">${Object.keys(STATS).map(k=>`<span class="chip ${byStat[k]?'c':''}">${STATS[k]} ${byStat[k]||0}회</span>`).join('')}</div>`)
   + win('RECENT', recent.length ? recent.map(l=>`<div class="row small" style="margin:6px 0"><span class="muted" style="flex:0 0 78px">${l.d.slice(5)}</span><span style="flex:3">${esc(l.t)}</span><span class="gold" style="flex:0 0 52px;text-align:right">+${l.x}</span></div>`).join('') : '<p class="muted small">아직 기록이 없어요.</p>')
-  + win('RANK CODEX', `<p class="small muted">레벨이 오르면 캐릭터가 이렇게 진화합니다.</p><div class="gallery">${RANKS.map((r,i)=>`<div style="${i>rankIdx(S.level)+1?'filter:brightness(.25) grayscale(1)':''}">${charSVG(i,'g'+i)}<div><b style="color:${r.col}">${r.r}</b> <span class="small muted">Lv.${r.min}+</span></div></div>`).join('')}</div>`)
+  + win('RANK CODEX', `<p class="small muted">레벨이 오르면 캐릭터가 이렇게 진화합니다.</p><div class="gallery">${RANKS.map((r,i)=>`<div style="${i>rankIdx(S.level)+1?'filter:brightness(.25) grayscale(1)':''}">${charArt(i,'g'+i)}<div><b style="color:${r.col}">${r.r}</b> <span class="small muted">Lv.${r.min}+</span></div></div>`).join('')}</div>`)
   + `<button class="btn ghost" id="csv">기록 CSV 내보내기</button>`;
   $('#csv').onclick=()=>{
     const rows=[['date','quest_id','quest','stat','xp','timestamp'], ...S.log.map(l=>[l.d,l.id,l.t,l.s||'',l.x,new Date(l.ts).toISOString()])];

@@ -2,7 +2,7 @@
    - 앱 파일을 저장해 두고 인터넷이 없어도 실행
    - 인터넷이 있으면 항상 최신 index.html을 받아옴 (업데이트가 바로 반영)
    - 앱을 수정해서 다시 올릴 때는 아래 VERSION 숫자를 올려주세요 */
-const VERSION = 'ascend-v1';
+const VERSION = 'ascend-v2';
 const FONT_CACHE = 'ascend-fonts';
 const APP_FILES = [
   './',
@@ -12,6 +12,8 @@ const APP_FILES = [
   './icons/icon-512.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
+  './chars/rank-E.webp', './chars/rank-D.webp', './chars/rank-C.webp',
+  './chars/rank-B.webp', './chars/rank-A.webp', './chars/rank-S.webp',
 ];
 
 self.addEventListener('install', e => {

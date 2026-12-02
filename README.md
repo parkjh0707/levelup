@@ -46,6 +46,7 @@ ascend/
 ├── manifest.json     앱 이름·아이콘 (홈 화면 설치용)
 ├── sw.js             오프라인 실행용 service worker
 ├── icons/            앱 아이콘 (192, 512, maskable, apple-touch-icon)
+├── chars/            랭크별 캐릭터 이미지 (rank-E ~ rank-S.webp)
 └── README.md
 ```
 
@@ -76,4 +77,4 @@ CSV 내보내기 컬럼: `date, quest_id, quest, stat, xp, timestamp`
 - 미션 추가·수정: `index.html`의 `MISSIONS` 배열 (영역, 스탯, 시간대, 인증 방식, 4단계 난이도)
 - 질문 수정: `Q` 배열
 - 레벨 곡선: `need(lv)` 함수 / 랭크 구간: `RANKS`
-- 캐릭터 외형: `charSVG(rankIndex)` 함수
+- 캐릭터 이미지: `chars/rank-E.webp` ~ `rank-S.webp`를 같은 이름의 새 이미지로 바꾸면 됩니다 (투명 배경, 세로 2:3 비율 권장). 이미지를 못 불러오면 `charSVG()`로 그린 기본 캐릭터가 대신 나옵니다.
