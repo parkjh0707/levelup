@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ASCEND">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ASCEND · 66일 각성 프로그램</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060d; --panel:rgba(8,20,44,.72); --panel2:rgba(10,28,60,.55);
+  --line:rgba(79,195,255,.45); --c:#4fc3ff; --c2:#2f7bff; --gold:#ffd36b; --red:#ff4d6d; --vio:#a66bff;
+  --text:#e3eeff; --muted:#8aa0c4; --ok:#4dffb0;
+  --font:'Noto Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --num:'Orbitron','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+
+/* ---------- Game background ---------- */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -10%,#123a7a 0%,#071330 38%,#04060d 72%)}
+#bg .floor{position:absolute;left:-50%;right:-50%;bottom:-10%;height:60%;
+  background-image:linear-gradient(rgba(79,195,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(79,195,255,.18) 1px,transparent 1px);
+  background-size:48px 48px;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
+  mask-image:linear-gradient(to top,#000 10%,transparent 85%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);
+  animation:floor 6s linear infinite}
+@keyframes floor{to{background-position:0 48px,0 0}}
+#bg .beam{position:absolute;left:50%;top:-20%;width:60vw;max-width:520px;height:90%;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 0%,rgba(79,195,255,.22),transparent 65%);filter:blur(10px)}
+#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+#bg .scan{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+
+#app{position:relative;z-index:2;max-width:480px;margin:0 auto;min-height:100%;padding:16px 14px calc(92px + env(safe-area-inset-bottom))}
+
+/* ---------- System window ---------- */
+.win{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin:12px 0;
+  box-shadow:0 0 18px rgba(79,195,255,.18),inset 0 0 24px rgba(79,195,255,.06);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.win::before,.win::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--c);filter:drop-shadow(0 0 4px var(--c))}
+.win::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.win::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.win-h{display:flex;align-items:center;gap:8px;font-family:var(--num);font-size:11px;letter-spacing:.18em;color:var(--c);
+  text-shadow:0 0 8px rgba(79,195,255,.8);margin-bottom:12px}
+.win-h .bar{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.glow{color:var(--c);text-shadow:0 0 10px rgba(79,195,255,.8)}
+.gold{color:var(--gold);text-shadow:0 0 10px rgba(255,211,107,.6)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+h1,h2,h3{margin:0 0 8px}
+h2{font-size:20px;line-height:1.4}
+p{line-height:1.6;margin:6px 0}
+
+.btn{display:block;width:100%;padding:14px;border:1px solid var(--c);background:linear-gradient(180deg,rgba(79,195,255,.22),rgba(47,123,255,.12));
+  color:#fff;font-weight:700;font-size:15px;border-radius:4px;letter-spacing:.04em;text-shadow:0 0 8px rgba(79,195,255,.9);
+  box-shadow:0 0 14px rgba(79,195,255,.25);transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--muted);text-shadow:none;box-shadow:none}
+.btn.red{border-color:var(--red);background:rgba(255,77,109,.12);text-shadow:0 0 8px rgba(255,77,109,.8)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+
+/* ---------- Onboarding ---------- */
+.prog{height:4px;background:rgba(79,195,255,.15);border-radius:2px;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--c2),var(--c));box-shadow:0 0 10px var(--c);transition:width .3s}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;margin:8px 0;background:var(--panel2);border:1px solid rgba(79,195,255,.25);
+  border-radius:4px;color:var(--text);font-size:15px;transition:.15s}
+.opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.opt.on{border-color:var(--c);background:rgba(79,195,255,.18);box-shadow:0 0 12px rgba(79,195,255,.35)}
+.opt.on::after{content:"✓";float:right;color:var(--c)}
+.inp{width:100%;padding:12px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:4px;color:var(--text);font-size:15px;outline:none}
+.inp:focus{border-color:var(--c);box-shadow:0 0 10px rgba(79,195,255,.35)}
+textarea.inp{min-height:96px;resize:vertical;line-height:1.5}
+label.lb{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.goal{border:1px dashed rgba(79,195,255,.3);padding:10px;border-radius:4px;margin:10px 0}
+.slider{width:100%;accent-color:var(--c)}
+.bignum{font-family:var(--num);font-size:48px;text-align:center;margin:8px 0}
+.navrow{display:flex;gap:8px;margin-top:16px}
+.navrow .btn.ghost{flex:0 0 90px}
+.chap{font-family:var(--num);font-size:11px;letter-spacing:.2em;color:var(--muted)}
+
+/* typing */
+.type{white-space:pre-wrap;min-height:1.6em}
+.cursor::after{content:"▍";color:var(--c);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- Status ---------- */
+.charbox{position:relative;height:300px;display:flex;justify-content:center;margin:-6px 0 4px}
+.charbox svg{height:100%;overflow:visible}
+.lvl{display:flex;align-items:baseline;justify-content:space-between}
+.lvl .n{font-family:var(--num);font-size:34px;font-weight:900}
+.rank{font-family:var(--num);font-weight:900;font-size:26px;padding:2px 12px;border:1px solid currentColor;border-radius:4px}
+.xpbar{height:10px;background:rgba(79,195,255,.12);border:1px solid var(--line);border-radius:5px;overflow:hidden;margin:8px 0 4px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--c2),var(--c),#b6ecff);box-shadow:0 0 12px var(--c);transition:width .6s}
+.stat{display:grid;grid-template-columns:76px 1fr 36px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.stat .b{height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.stat .b i{display:block;height:100%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.stat .v{font-family:var(--num);text-align:right;color:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.chip.c{color:var(--c);border-color:var(--c)}
+.chip.r{color:var(--red);border-color:rgba(255,77,109,.6)}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kv b{display:block;font-family:var(--num);font-size:20px;color:var(--c)}
+.kv span{font-size:11px;color:var(--muted)}
+
+/* ---------- Quests ---------- */
+.q{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px;margin:10px 0;background:var(--panel2);border:1px solid rgba(79,195,255,.22);border-radius:4px}
+.q.done{opacity:.55;border-color:rgba(77,255,176,.4)}
+.q.done .qt{text-decoration:line-through}
+.q.main{border-color:var(--gold);box-shadow:0 0 12px rgba(255,211,107,.18)}
+.q.spec{border-color:var(--vio);box-shadow:0 0 12px rgba(166,107,255,.2)}
+.q .ic{flex:0 0 34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;font-size:16px}
+.q .bd{flex:1;min-width:0}
+.q .qt{font-weight:700;font-size:15px}
+.q .qd{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.q .ifthen{font-size:12px;color:var(--c);margin-top:6px;padding:5px 8px;border-left:2px solid var(--c);background:rgba(79,195,255,.06)}
+.q .meta{display:flex;gap:8px;margin-top:6px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.q .meta b{color:var(--gold);font-family:var(--num)}
+.q .go{flex:0 0 auto;align-self:center;padding:9px 12px;font-size:13px;border:1px solid var(--c);background:rgba(79,195,255,.15);color:#fff;border-radius:4px}
+.q.done .go{border-color:var(--ok);color:var(--ok);background:transparent}
+.sec-t{display:flex;justify-content:space-between;align-items:center;font-family:var(--num);font-size:12px;letter-spacing:.14em;color:var(--c);margin:16px 2px 0}
+.notice{padding:12px;border:1px solid var(--red);background:rgba(255,77,109,.08);border-radius:4px;margin:10px 0;font-size:13.5px;line-height:1.6}
+.notice.v{border-color:var(--vio);background:rgba(166,107,255,.08)}
+.notice.c{border-color:var(--c);background:rgba(79,195,255,.07)}
+
+/* ---------- Tabs ---------- */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;
+  background:linear-gradient(180deg,rgba(4,6,13,.6),rgba(4,6,13,.96));border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(8px)}
+#tabs .in{display:flex;width:100%;max-width:480px}
+#tabs button{flex:1;background:none;border:0;color:var(--muted);padding:10px 0 12px;font-size:11px}
+#tabs button span{display:block;font-size:19px;margin-bottom:2px}
+#tabs button.on{color:var(--c);text-shadow:0 0 8px var(--c)}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,3,10,.78);backdrop-filter:blur(3px);animation:fade .2s}
+.modal .win{width:100%;max-width:440px;max-height:90vh;overflow:auto}
+@keyframes fade{from{opacity:0}}
+.ring{display:block;margin:10px auto}
+.timer-t{font-family:var(--num);font-size:40px;text-align:center;margin-top:-118px;margin-bottom:80px}
+
+/* level up */
+.lvup{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(30,90,160,.9),rgba(2,6,16,.98) 62%);animation:fade .3s}
+.lvup .big{font-family:var(--num);font-weight:900;font-size:44px;letter-spacing:.08em;color:#fff;text-shadow:0 0 20px var(--c),0 0 40px var(--c);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.lvup .charbox{height:260px}
+
+/* toast */
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:40;width:calc(100% - 28px);max-width:452px;pointer-events:none}
+.t{background:rgba(6,18,40,.95);border:1px solid var(--c);color:var(--text);padding:10px 14px;margin-bottom:8px;border-radius:4px;font-size:13.5px;box-shadow:0 0 16px rgba(79,195,255,.4);animation:tin .3s}
+.t b{color:var(--c)}
+@keyframes tin{from{transform:translateY(-12px);opacity:0}}
+
+/* hold button */
+.hold{position:relative;width:150px;height:150px;margin:20px auto;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;
+  font-weight:700;color:#fff;text-shadow:0 0 8px var(--c);box-shadow:0 0 24px rgba(79,195,255,.4),inset 0 0 24px rgba(79,195,255,.2);user-select:none;-webkit-user-select:none;touch-action:none;background:rgba(79,195,255,.08)}
+.hold svg{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);transform:rotate(-90deg)}
+
+/* char anim */
+.aura{animation:aura 2.4s ease-in-out infinite;transform-origin:100px 280px}
+@keyframes aura{50%{transform:scale(1.04,1.07);opacity:.85}}
+.cape{animation:cape 3.2s ease-in-out infinite;transform-origin:100px 92px}
+@keyframes cape{50%{transform:skewX(3deg)}}
+.mc{animation:spin 8s linear infinite}
+@keyframes spin{to{stroke-dashoffset:-200}}
+.pt{animation:rise 3s linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
+.breathe{animation:breathe 4s ease-in-out infinite;transform-origin:100px 280px}
+@keyframes breathe{50%{transform:translateY(-1.5px)}}
+.eyeg{animation:eye 3s ease-in-out infinite}
+@keyframes eye{50%{opacity:.6}}
+
+/* wave (urge) */
+.wave{height:90px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:4px;margin:10px 0}
+.wave svg{position:absolute;left:0;bottom:0;width:200%;height:100%;animation:wv 4s linear infinite}
+@keyframes wv{to{transform:translateX(-50%)}}
+
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:8px}
+.bars div{flex:1;height:100%;background:rgba(79,195,255,.15);position:relative;border-radius:2px 2px 0 0}
+.bars div i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,var(--c2),var(--c));box-shadow:0 0 6px var(--c);border-radius:2px 2px 0 0}
+.bars div.f i{background:var(--red);box-shadow:0 0 6px var(--red)}
+.blabels{display:flex;gap:4px;font-size:9px;color:var(--muted);text-align:center}
+.blabels span{flex:1}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gallery div{text-align:center;border:1px solid rgba(79,195,255,.2);border-radius:4px;padding:6px 0;background:var(--panel2)}
+.gallery svg{height:120px;overflow:visible}
+.gallery b{font-family:var(--num)}
+ul.sci{padding-left:18px;margin:6px 0}
+ul.sci li{margin:6px 0;font-size:13px;line-height:1.55}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"><div class="beam"></div><div class="floor"></div><div class="scan"></div></div>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<main id="app"></main>
+<nav id="tabs" class="hide"><div class="in">
+  <button data-tab="status"><span>◈</span>상태창</button>
+  <button data-tab="quest"><span>⚔</span>퀘스트</button>
+  <button data-tab="log"><span>▤</span>기록</button>
+  <button data-tab="set"><span>⚙</span>설정</button>
+</div></nav>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   ASCEND — 66일 각성 프로그램 (개인용 자기계발 RPG)
+   단일 파일 / 데이터는 브라우저 localStorage에만 저장
+   ========================================================= */
+
+const KEY = 'ascend_v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load();
+
+/* ---------- 날짜 (하루는 새벽 4시에 바뀜) ---------- */
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function today(){ return fmt(new Date(Date.now() - 4*3600e3)); }
+function parseKey(k){ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(k,n){ const d=parseKey(k); d.setDate(d.getDate()+n); return fmt(d); }
+function diffDays(a,b){ return Math.round((Date.UTC(...b.split('-').map((v,i)=>i===1?v-1:+v)) - Date.UTC(...a.split('-').map((v,i)=>i===1?v-1:+v)))/864e5); }
+const WD = ['일','월','화','수','목','금','토'];
+
+/* ---------- 시드 랜덤 ---------- */
+function hash(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return h>>>0; }
+function rng(seed){ let a=seed; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+/* =========================================================
+   1. 스탯 · 영역 · 랭크
+   ========================================================= */
+const STATS = {STR:'체력', INT:'지능', SPI:'정신력', DIS:'규율', CHA:'교감', CAR:'커리어'};
+const AREAS = [
+  ['body','육체적 건강','STR','운동·수면·식습관'],
+  ['mind','정신적 건강','SPI','스트레스·감정·마음의 평화'],
+  ['career','커리어','CAR','취업·직무 역량·포트폴리오'],
+  ['self','자기관리','DIS','계획·정리·미루기 극복'],
+  ['relation','관계','CHA','가족·친구·연결'],
+  ['learn','배움','INT','공부·독서·자기성장'],
+];
+const AREA = Object.fromEntries(AREAS.map(a=>[a[0],{name:a[1],stat:a[2]}]));
+const RANKS = [
+  {r:'E',min:1, title:'깨어난 자',   col:'#9aa4b8'},
+  {r:'D',min:5, title:'견습 플레이어', col:'#4aa8ff'},
+  {r:'C',min:10,title:'규율의 수련생', col:'#3bd0ff'},
+  {r:'B',min:18,title:'한계 돌파자',   col:'#2f8bff'},
+  {r:'A',min:28,title:'의지의 기사',   col:'#36e8ff'},
+  {r:'S',min:40,title:'각성자',       col:'#b27bff'},
+];
+const rankIdx = lv => { let i=0; RANKS.forEach((r,k)=>{ if(lv>=r.min) i=k; }); return i; };
+const need = lv => 100 + 25*(lv-1);
+
+/* =========================================================
+   2. 온보딩 질문
+   ========================================================= */
+const OBST = {
+  procrast:['시작이 어렵다 / 미룬다','시작이 막히면 → 타이머 2분만 켜고 첫 줄만 한다'],
+  tired:['피곤하다','피곤하면 → 가장 쉬운 버전(10분)만 하고 끝낸다'],
+  phone:['휴대폰·유혹','폰을 집어 들면 → 폰을 다른 방에 두고 타이머를 켠다'],
+  perfect:['불안·완벽주의','잘해야 한다는 생각이 들면 → "초안이면 충분"이라고 적고 시작한다'],
+  time:['시간이 부족하다','시간이 없으면 → 정해둔 시간에 15분만 한다'],
+  motive:['동기가 떨어진다','하기 싫으면 → 목표를 이룬 장면을 10초 떠올리고 바로 시작한다'],
+};
+const TRIG = {stress:'스트레스 받을 때', bored:'지루할 때', alone:'혼자 있을 때', night:'밤늦게', social:'주변에서 권할 때'};
+const REPL = {
+  water:'물 한 잔 마시고 심호흡 10번', walk:'5분 걷기', away:'폰을 다른 방에 두기', call:'친구에게 연락하기',
+  stretch:'스트레칭 2분', write:'지금 기분 3줄 쓰기', surf:'충동 파도타기(3분 관찰)',
+};
+const HABIT = {adult:'성인 콘텐츠', game:'게임', junk:'정크푸드·야식', phone:'휴대폰·SNS·쇼츠', alcohol:'술', procrast:'미루기', late:'늦게 자기'};
+const GOALT = {exam:['시험·자격증','INT'], project:['포트폴리오·프로젝트','CAR'], fitness:['운동·체중','STR'], study:['독서·공부','INT'], etc:['기타','DIS']};
+
+const Q = [
+  {id:'name', ch:'현재 상태', type:'text', q:'시스템에 등록할 플레이어 이름은?', ph:'닉네임'},
+  {id:'life', ch:'현재 상태', type:'single', q:'지금 내 삶을 가장 잘 표현하는 것은?', opts:[
+    ['busy','정신없이 바쁘다'],['stuck','무기력하고 정체돼 있다'],['ok','괜찮지만 더 나아지고 싶다'],
+    ['change','큰 변화를 앞두고 있다','졸업·취업·이사 등'],['rebuild','무너진 걸 다시 세우는 중이다']]},
+  {id:'sleep', ch:'현재 상태', type:'single', q:'요즘 수면 상태는?', opts:[
+    ['good','잘 자는 편이다'],['late','늦게 잠든다'],['irregular','자는 시간이 들쭉날쭉하다'],['tired','자도 피곤하다']]},
+  {id:'times', ch:'현재 상태', type:'times', q:'평소 몇 시에 자고 일어나나요?', sub:'목표가 아니라 지금 실제 시간을 입력하세요. 퀘스트 시간대 배치에 쓰입니다.'},
+  {id:'diet', ch:'현재 상태', type:'single', q:'식습관은 어떤가요?', opts:[
+    ['regular','규칙적으로 먹는다'],['skip','끼니를 자주 거른다'],['junk','야식·정크푸드가 많다'],['delivery','배달·외식 위주다']]},
+  {id:'exercise', ch:'현재 상태', type:'single', q:'운동은 얼마나 하나요?', opts:[
+    ['none','거의 안 한다'],['some','주 1~2회'],['often','주 3회 이상']]},
+  {id:'predict', ch:'현재 상태', type:'single', q:'하루가 얼마나 예측 가능한가요?', opts:[
+    ['fixed','거의 일정하다'],['weekly','요일마다 다르다'],['random','매일 다르다']]},
+  {id:'free', ch:'현재 상태', type:'single', q:'하루에 온전히 내 마음대로 쓸 수 있는 시간은?', opts:[
+    ['lt30','30분 미만'],['h1','30분 ~ 1시간'],['h2','1 ~ 2시간'],['h3','2시간 이상']]},
+  {id:'place', ch:'현재 상태', type:'single', q:'여유 시간을 주로 어디서 보내나요?', opts:[
+    ['home','집에서 혼자'],['family','가족과 함께'],['out','밖에서'],['work','학교·직장']]},
+
+  {id:'areas', ch:'바꾸고 싶은 것', type:'multi', max:3, q:'바꾸고 싶은 영역을 골라주세요', sub:'최대 3개',
+    opts:AREAS.map(a=>[a[0],a[1],a[3]])},
+  {id:'priority', ch:'바꾸고 싶은 것', type:'single', q:'그중 가장 먼저 바꾸고 싶은 것은?', sub:'1순위 영역의 퀘스트 비중이 가장 높아집니다.',
+    dyn:a=>(a.areas||[]).map(k=>[k,AREA[k].name])},
+  {id:'goals', ch:'바꾸고 싶은 것', type:'goals', q:'이루고 싶은 목표를 적어주세요', sub:'최대 3개 · 구체적일수록 좋아요 (예: 3월까지 OPIc IM2). 매일 메인 퀘스트가 됩니다.'},
+  {id:'obstacle', ch:'바꾸고 싶은 것', type:'obstacle', q:'이 목표를 막는 가장 큰 "내 안의" 장애물은?', sub:'바깥 상황이 아니라 내 행동·감정 중에서 골라주세요. 이 답으로 If-Then 계획을 만듭니다.'},
+  {id:'habits', ch:'바꾸고 싶은 것', type:'multi', max:7, q:'끊거나 줄이고 싶은 습관은?', sub:'복수 선택',
+    opts:[...Object.entries(HABIT).map(([k,v])=>[k,v]),['none','딱히 없다']]},
+  {id:'triggers', ch:'바꾸고 싶은 것', type:'multi', max:5, q:'언제 예전 습관으로 돌아가나요?', sub:'복수 선택 · 위험한 순간을 미리 알아두는 단계예요',
+    opts:Object.entries(TRIG), skip:a=>!(a.habits||[]).some(h=>h!=='none')},
+  {id:'replace', ch:'바꾸고 싶은 것', type:'single', q:'그 순간 대신 할 행동 하나를 정하세요', sub:'"만약 ~하면 → 이걸 한다" 형태로 미리 정해두면 실행률이 올라갑니다.',
+    opts:Object.entries(REPL), skip:a=>!(a.habits||[]).some(h=>h!=='none')},
+  {id:'attempts', ch:'바꾸고 싶은 것', type:'single', q:'이전에 바꾸려고 시도한 적이 있나요?', opts:[
+    ['first','이번이 처음이다'],['few','1~2번 시도했다'],['many','여러 번 시도했다']]},
+
+  {id:'ready', ch:'도전 방식', type:'single', q:'지금 나에게 가장 맞는 것은?', opts:[
+    ['basic','기본 습관부터 시작이 어렵다'],['structure','기본은 하지만 체계가 필요하다'],['high','고성능 계획을 원한다']]},
+  {id:'confidence', ch:'도전 방식', type:'slider', q:'앞으로 7일간 루틴을 지킬 자신감은?', sub:'솔직하게 · 하루 퀘스트 개수가 정해집니다'},
+  {id:'style', ch:'도전 방식', type:'single', q:'어떤 방식으로 도전할까요?', opts:[
+    ['gentle','부드럽게','3주마다 난이도 상승'],['steady','꾸준한 성장','2주마다 난이도 상승'],
+    ['push','밀어붙이기','10일마다 상승 · 퀘스트 +1'],['all','전부 투자','매주 상승 · Hard Mode(실패 시 XP 패널티)']]},
+  {id:'proud', ch:'도전 방식', type:'textarea', optional:true, q:'내가 스스로 자랑스러웠던 때는?', sub:'선택 · 포기하고 싶을 때 시스템이 다시 보여줍니다.', ph:'예: 수능 끝나고 3개월 동안 매일 운동했던 때'},
+];
+
+/* =========================================================
+   3. 미션 풀 (영역 · 시간대 · 인증 방식 · 4단계 난이도)
+   v: check(확인) / timer(앱 타이머 완료) / note(기록 작성)
+   lv: [제목, 설명, 분(타이머) 또는 최소 글자수(기록)]
+   ========================================================= */
+const SLOT = {am:['☀','기상 후'], day:['◐','점심 식사 후'], pm:['☾','저녁 식사 후'], night:['✦','잠들기 전']};
+const SLOTORDER = ['am','day','pm','night'];
+const p_ = () => S.profile;
+const badSleep = p => ['late','irregular','tired'].includes(p.sleep) || p.habits.includes('late');
+
+const MISSIONS = [
+  // ---- 수면 (자극 조절 · 일정한 기상 시간)
+  {id:'wake', area:'body', stat:'DIS', slot:'am', v:'check', tag:'sleep', lv:[
+    ['기상 시간 지키기','목표 기상 시간 ±30분 안에 일어나기. 주말도 같은 시간이 핵심이에요.'],
+    ['기상 시간 지키기 Ⅱ','±20분 안에 기상 · 알람 다시 누르지 않기'],
+    ['기상 시간 지키기 Ⅲ','±15분 안에 기상하고 바로 커튼 열기'],
+    ['기상 시간 지키기 Ⅳ','±10분 안에 기상 · 스누즈 0회 · 주말 포함']]},
+  {id:'bedphone', area:'body', stat:'DIS', slot:'night', v:'check', tag:'sleep', cond:p=>badSleep(p)||p.habits.includes('phone'), lv:[
+    ['잠들기 10분 전 폰 내려놓기','침대에서는 잠만 자는 곳이라고 뇌에 다시 가르치는 단계예요.'],
+    ['잠들기 20분 전 폰 내려놓기','폰은 손이 바로 닿지 않는 곳에'],
+    ['폰은 침대 밖에서 충전','잠들기 30분 전부터 폰 없이'],
+    ['잠들기 60분 전 디지털 오프','폰·PC·TV 모두 끄기']]},
+  {id:'winddown', area:'body', stat:'SPI', slot:'night', v:'timer', tag:'sleep', cond:badSleep, lv:[
+    ['잠들기 전 호흡','4초 들이쉬고 6초 내쉬기',3],['잠들기 전 스트레칭','목·어깨·허리 천천히',5],
+    ['수면 준비 루틴','스트레칭 + 조명 낮추기 + 내일 준비',10],['수면 준비 루틴 Ⅱ','따뜻한 샤워 or 독서 포함',15]]},
+  {id:'sun', area:'body', stat:'STR', slot:'am', v:'timer', tag:'sleep', cond:p=>badSleep(p)||p.life==='stuck', lv:[
+    ['아침 햇빛 쬐기','창가에서 햇빛 보기 · 생체 시계를 맞춰줘요',2],['밖에서 아침 햇빛','현관 밖으로 나가기',5],
+    ['아침 산책','가볍게 걷기',10],['아침 산책 Ⅱ','조금 빠르게 걷기',15]]},
+  // ---- 식습관
+  {id:'water', area:'body', stat:'STR', slot:'am', v:'check', lv:[
+    ['기상 후 물 한 잔','컵을 전날 밤 책상에 올려두면 더 쉬워요.'],['물 4잔 마시기','기상 후 1잔 + 식사마다 1잔'],
+    ['물 6잔 마시기','물병을 눈에 보이는 곳에'],['물 8잔 · 당음료 0','탄산·주스 대신 물']]},
+  {id:'meal', area:'body', stat:'STR', slot:'day', v:'check', cond:p=>['skip','delivery'].includes(p.diet), lv:[
+    ['한 끼는 제때 먹기','거르지 않는 것부터'],['두 끼 제때 먹기','아침 포함'],
+    ['세 끼 규칙적으로','비슷한 시간에'],['세 끼 + 한 끼는 직접 준비','간단한 것도 OK']]},
+  {id:'plate', area:'body', stat:'STR', slot:'day', v:'check', cond:p=>p.diet!=='regular'||p.areas.includes('body'), lv:[
+    ['한 끼에 채소 or 단백질 추가','계란 하나, 샐러드 한 줌도 인정'],['두 끼에 채소·단백질','편의점이면 샐러드·두유 선택'],
+    ['모든 끼니에 단백질','고기·계란·두부·우유'],['모든 끼니에 채소 + 단백질','튀김·인스턴트는 1회 이하']]},
+  // ---- 운동
+  {id:'workout', area:'body', stat:'STR', slot:'pm', v:'timer', lv:[
+    ['스쿼트 10개','딱 이것만. 작게 시작해야 매일 할 수 있어요.',2],['홈트 10분','스쿼트·푸시업·플랭크',10],
+    ['근력 운동 20분','큰 근육 위주',20],['운동 30분','근력 + 유산소',30]]},
+  {id:'walk', area:'body', stat:'STR', slot:'day', v:'timer', lv:[
+    ['걷기 5분','엘리베이터 대신 계단도 OK',5],['걷기 10분','',10],['걷기 20분','조금 빠르게',20],['걷기 30분','숨이 약간 찰 정도로',30]]},
+  {id:'stretch', area:'body', stat:'STR', slot:'day', v:'timer', lv:[
+    ['스트레칭 2분','오래 앉아 있었다면 지금',2],['스트레칭 5분','목·어깨·골반',5],['스트레칭 8분','전신',8],['모빌리티 10분','',10]]},
+  // ---- 정신 건강
+  {id:'breath', area:'mind', stat:'SPI', slot:'am', v:'timer', lv:[
+    ['호흡 명상','4초 들이쉬고 6초 내쉬기. 생각이 떠오르면 다시 호흡으로.',2],['호흡 명상','',3],['호흡 명상','',5],['호흡 명상','',10]]},
+  {id:'journal', area:'mind', stat:'SPI', slot:'night', v:'note', lv:[
+    ['감정 한 줄 기록','오늘 가장 강했던 감정은?',10],['감정 기록','감정 + 그 감정이 든 이유',30],
+    ['감정 기록 Ⅲ','감정 · 이유 · 그때 내가 한 행동',60],['감정 기록 Ⅳ','감정 · 이유 · 행동 · 다음엔 어떻게',100]]},
+  {id:'grat', area:'mind', stat:'SPI', slot:'night', v:'note', lv:[
+    ['감사한 일 1개','아주 작은 것도 좋아요',5],['감사한 일 2개','',15],['감사한 일 3개','',30],['감사한 일 3개 + 이유','왜 감사한지까지',50]]},
+  {id:'pleasant', area:'mind', stat:'SPI', slot:'pm', v:'check', tag:'ba', lv:[
+    ['좋아하는 노래 1곡 집중해서 듣기','무기력할 때는 기분을 기다리지 말고 작은 행동부터 해요.'],
+    ['나를 위한 작은 즐거움 15분','좋아하는 음료, 산책, 게임 아닌 취미'],
+    ['의미 있는 활동 30분','만들기·운동·봉사 등 "하고 나면 뿌듯한 것"'],
+    ['즐거운 활동을 누군가와 함께','함께하면 효과가 커요']]},
+  {id:'outside', area:'mind', stat:'SPI', slot:'day', v:'timer', lv:[
+    ['밖에 나가 바람 쐬기','',5],['밖에서 10분','',10],['자연이 있는 곳 20분','공원·하천',20],['자연 속 30분','',30]]},
+  // ---- 커리어
+  {id:'cfocus', area:'career', stat:'CAR', slot:'day', v:'timer', lv:[
+    ['커리어 집중 세션','알림 끄고 커리어 작업 한 가지만',10],['커리어 집중 세션','',25],['커리어 딥워크','',40],['커리어 딥워크 Ⅱ','',60]]},
+  {id:'resume', area:'career', stat:'CAR', slot:'pm', v:'note', lv:[
+    ['이력서·포트폴리오 한 줄 개선','무엇을 고쳤는지 적어주세요',10],['이력서·포트폴리오 한 항목 개선','',20],
+    ['경험 하나를 성과 중심으로 다시 쓰기','숫자·결과 포함',40],['프로젝트 설명 1개 완성','문제-행동-결과',60]]},
+  {id:'jobpost', area:'career', stat:'CAR', slot:'pm', v:'note', lv:[
+    ['관심 채용공고 1개 저장','회사·직무명을 적어주세요',5],['채용공고 1개 분석','요구 역량 3개',20],
+    ['채용공고 분석 + 내 부족한 점','',40],['채용공고 2개 비교 분석','공통 요구 역량 정리',60]]},
+  {id:'skill', area:'career', stat:'CAR', slot:'day', v:'timer', lv:[
+    ['직무 스킬 연습','SQL·Python·엑셀 등 직무에 필요한 것',10],['직무 스킬 연습','',20],['직무 스킬 실습','문제 풀기·미니 프로젝트',30],['직무 스킬 실습 Ⅱ','',45]]},
+  // ---- 자기관리
+  {id:'plan3', area:'self', stat:'DIS', slot:'night', v:'note', lv:[
+    ['내일 할 일 3개 적기','',6],['내일 할 일 3개 + 가장 중요한 1개 표시','',12],
+    ['내일 할 일 + 시작 시간','"몇 시에 어디서" 까지',20],['내일 계획 + 예상 장애물 1개','장애물이 오면 어떻게 할지도',30]]},
+  {id:'tidy', area:'self', stat:'DIS', slot:'pm', v:'timer', lv:[
+    ['책상 정리 2분','',2],['공간 정리 5분','',5],['공간 정리 10분','',10],['방 하나 정리','',15]]},
+  {id:'twomin', area:'self', stat:'DIS', slot:'day', v:'timer', habit:'procrast', lv:[
+    ['미뤄둔 일 2분만 시작','2분 뒤 그만둬도 성공이에요. 시작이 전부입니다.',2],['미뤄둔 일 5분 시작','',5],
+    ['미뤄둔 일 25분 집중','',25],['미뤄둔 일 하나 끝내기','',40]]},
+  {id:'review', area:'self', stat:'DIS', slot:'night', v:'note', lv:[
+    ['하루 회고 한 줄','오늘 잘한 것 1개',10],['하루 회고','잘한 것 1 · 아쉬운 것 1',30],
+    ['하루 회고 Ⅲ','잘한 것 · 아쉬운 것 · 내일 바꿀 것',50],['하루 회고 Ⅳ','+ 오늘 에너지가 가장 높았던 시간',80]]},
+  // ---- 관계
+  {id:'msg', area:'relation', stat:'CHA', slot:'day', v:'check', lv:[
+    ['안부 메시지 1개 보내기',''],['오랜만인 사람에게 연락하기',''],['통화 or 직접 만나 10분 대화',''],['다음 약속 잡기','']]},
+  {id:'family', area:'relation', stat:'CHA', slot:'pm', v:'timer', lv:[
+    ['폰 없이 대화하기','가족·룸메이트·친구',5],['폰 없이 대화하기','',10],['폰 없이 대화하기','',15],['함께 무언가 하기','식사·산책 등',20]]},
+  {id:'thanks', area:'relation', stat:'CHA', slot:'day', v:'check', lv:[
+    ['고마운 사람에게 한마디','"고마워" 한 줄이면 충분'],['구체적으로 감사 표현하기','무엇이 고마웠는지까지'],
+    ['도움 하나 먼저 주기',''],['감사 표현 + 도움 주기','']]},
+  // ---- 배움
+  {id:'read', area:'learn', stat:'INT', slot:'night', v:'timer', lv:[
+    ['독서 5분','책을 침대 옆에 두면 폰 대신 손이 가요',5],['독서 10분','',10],['독서 20분','',20],['독서 30분','',30]]},
+  {id:'study', area:'learn', stat:'INT', slot:'day', v:'timer', lv:[
+    ['공부 세션','',10],['공부 세션','25분 집중 + 5분 휴식',25],['공부 딥워크','',40],['공부 딥워크 Ⅱ','',60]]},
+  {id:'lnote', area:'learn', stat:'INT', slot:'night', v:'note', lv:[
+    ['오늘 배운 것 한 줄','',10],['오늘 배운 것 정리','',30],['배운 것 + 내 말로 설명','',60],['배운 것 + 적용할 곳','',100]]},
+  // ---- 나쁜 습관 (마찰 늘리기 → 끊기)
+  {id:'h_phone', area:'self', stat:'DIS', slot:'night', v:'check', habit:'phone', lv:[
+    ['쇼츠·SNS 30분 줄이기','앱을 홈 화면 마지막 페이지 폴더 안으로 옮기기 (마찰 만들기)'],
+    ['쇼츠·SNS 하루 1시간 이하','스크린타임에서 앱 시간 제한 설정'],
+    ['쇼츠·SNS 하루 30분 이하','알림 전부 끄기'],['쇼츠 0 · SNS는 정해진 시간에만','']]},
+  {id:'h_game', area:'self', stat:'DIS', slot:'night', v:'check', habit:'game', lv:[
+    ['게임 전 타이머 맞추고 지키기','시작 전에 끝낼 시간을 정해요'],['게임 1시간 이하',''],
+    ['게임 30분 이하','기기를 손 닿지 않는 곳에'],['게임 없는 하루','']]},
+  {id:'h_adult', area:'self', stat:'SPI', slot:'night', v:'check', habit:'adult', lv:[
+    ['위험한 시간대에 폰을 다른 방에 두기','의지보다 환경을 바꾸는 게 더 잘 통해요'],
+    ['성인 콘텐츠 없는 하루','충동이 오면 아래 "충동 파도타기" 사용'],
+    ['성인 콘텐츠 없는 하루 + 차단 설정 점검',''],['성인 콘텐츠 없는 하루 · 밤 폰 사용 0','']]},
+  {id:'h_junk', area:'body', stat:'STR', slot:'night', v:'check', habit:'junk', lv:[
+    ['야식·정크 1회 줄이기','대신 먹을 것(과일·두유)을 미리 준비'],['정크푸드 새로 사지 않기','집에 없으면 안 먹게 돼요'],
+    ['정크·야식 없는 하루',''],['정크·야식·당음료 없는 하루','']]},
+  {id:'h_alcohol', area:'body', stat:'STR', slot:'night', v:'check', habit:'alcohol', lv:[
+    ['마신다면 2잔 이하','잔 사이에 물 한 잔'],['약속 없는 날은 술 없이',''],
+    ['술 없는 하루',''],['술 없는 하루 + 거절 문장 준비','"요즘 컨디션 관리 중이라" 등']]},
+];
+const MIS = Object.fromEntries(MISSIONS.map(m=>[m.id,m]));
+
+/* =========================================================
+   4. 프로필 → 초기 스탯 / 진단
+   ========================================================= */
+function initStats(p){
+  const s = {STR:8, INT:8, SPI:8, DIS:8, CHA:8, CAR:7};
+  s.STR += ({good:3,late:1,irregular:0,tired:-1})[p.sleep] + ({none:-1,some:2,often:4})[p.exercise] + ({regular:2,skip:-1,junk:-1,delivery:0})[p.diet];
+  s.SPI += ({busy:0,stuck:-2,ok:2,change:1,rebuild:-1})[p.life] + Math.round((p.confidence-5)/2);
+  s.DIS += ({fixed:2,weekly:1,random:-1})[p.predict] + ({basic:-2,structure:1,high:3})[p.ready] - Math.max(0,p.habits.filter(h=>h!=='none').length-1);
+  s.CHA += ({home:-1,family:1,out:2,work:1})[p.place];
+  s.INT += ({lt30:-1,h1:0,h2:1,h3:1})[p.free];
+  s.CAR += p.goals.some(g=>g.type==='project'||g.type==='exam') ? 1 : 0;
+  for(const k in s) s[k] = Math.max(3, Math.min(16, s[k]));
+  return s;
+}
+function statVal(k){ return S.baseStats[k] + Math.floor((S.statPts[k]||0)/4); }
+
+function questCount(p){
+  let n = p.confidence<=4 ? 2 : p.confidence<=7 ? 3 : 4;
+  n += ({lt30:-1,h1:0,h2:0,h3:1})[p.free];
+  if(p.style==='push'||p.style==='all') n++;
+  if(p.ready==='basic') n--; if(p.ready==='high') n++;
+  return Math.max(2, Math.min(6, n));
+}
+function startTier(p){
+  let t = p.ready==='high' ? 2 : 1;
+  if(p.style==='all') t++;
+  if((p.attempts==='many'||['stuck','rebuild'].includes(p.life)) && p.ready!=='high') t = 1;
+  return Math.min(4,t);
+}
+const STEP = {gentle:21, steady:14, push:10, all:7};
+function dayIndex(d){ return diffDays(S.startDay, d); }
+function rate7(d){
+  let tot=0, ok=0;
+  for(let i=1;i<=7;i++){ const k=addDays(d,-i); if(k<S.startDay) break; const r=S.days[k]?.result; if(r){ tot++; if(r==='success') ok++; } }
+  return tot>=3 ? ok/tot : 1;
+}
+function tierFor(d){
+  const p=p_(); let t = startTier(p) + Math.floor(dayIndex(d)/STEP[p.style]);
+  if(rate7(d) < 0.5) t--;          // 적응형: 최근 7일 달성률이 낮으면 한 단계 쉽게
+  return Math.max(1, Math.min(4, t));
+}
+const phaseOf = di => di<14 ? ['적응기','작게 시작해서 매일 하는 것 자체를 익히는 기간'] : di<42 ? ['성장기','난이도가 올라가며 실력을 쌓는 기간'] : di<66 ? ['고정기','의식하지 않아도 하게 되는 단계로 굳히는 기간'] : ['각성 이후','66일 완주 · 원하는 만큼 계속'];
+
+/* =========================================================
+   5. 일일 퀘스트 생성
+   ========================================================= */
+function xpOf(v, tier, n){
+  const base = v==='check' ? 15 : v==='timer' ? 15 + Math.min(30, n||0) : 25;
+  return Math.round(base * [1,1.25,1.5,1.8][tier-1] / 5) * 5;
+}
+function inst(m, tier, kind='daily'){
+  const p=p_(); let t=tier;
+  if(m.area==='body' && m.v==='timer' && p.exercise==='often') t=Math.min(4,t+1);
+  const [title,desc,n] = m.lv[t-1];
+  let d = desc || m.lv[0][1] || '';
+  if(m.id==='wake') d = `목표 ${p.wake} · ` + d;
+  if(m.id==='workout' && p.place==='out' && t>=2) d += ' (헬스장·공원 OK)';
+  let anchor;
+  if(m.habit && m.habit!=='procrast' && p.triggers?.length && p.replace){
+    anchor = `IF ${p.triggers.map(k=>TRIG[k]).join(' · ')} 충동이 오면 → THEN ${REPL[p.replace]}`;
+  } else anchor = `IF ${SLOT[m.slot][1]} → THEN ${title}`;
+  return {id:m.id, title, desc:d, v:m.v, n:n||0, tier:t, stat:m.stat, slot:m.slot, anchor, kind, xp:xpOf(m.v,t,n)};
+}
+function pickW(arr, r){ return arr.length ? arr[Math.floor(r()*arr.length)] : null; }
+
+function genDaily(date){
+  const p=p_(), r=rng(hash(date+':'+S.seed)), di=dayIndex(date), tier=tierFor(date), n=questCount(p);
+  const pool = MISSIONS.filter(m=>!m.cond || m.cond(p));
+  const picked=[]; const add=m=>{ if(m && !picked.includes(m)) picked.push(m); };
+  // ① 핵심 습관(keystone): 수면이 흔들리면 수면부터
+  if(badSleep(p)) add(pickW(pool.filter(m=>m.tag==='sleep'), r));
+  // ② 끊고 싶은 습관: 날마다 하나씩 돌아가며
+  const hb = p.habits.filter(h=>h!=='none' && h!=='late');
+  if(hb.length){ const h = hb[di % hb.length]; add(pool.find(m=>m.habit===h)); }
+  // ③ 1순위 영역
+  add(pickW(pool.filter(m=>m.area===p.priority && !m.habit && !picked.includes(m)), r));
+  const forced = picked.length;               // ①~③은 개수 제한에 잘리지 않음
+  const nEff = Math.max(n, forced);
+  // ④ 무기력·재건 중이면 행동 활성화 퀘스트
+  if(['stuck','rebuild'].includes(p.life) && r()<0.7) add(MIS.pleasant);
+  // ⑤ 나머지: 선택한 영역 우선, 가끔 다른 영역
+  let guard=0;
+  while(picked.length<nEff && guard++<60){
+    const inArea = r() < 0.8;
+    const cand = pool.filter(m=>!picked.includes(m) && !m.habit && (inArea ? p.areas.includes(m.area) : true));
+    if(!cand.length) continue;
+    add(pickW(cand, r));
+  }
+  let list = picked.slice(0,nEff);
+  // 퀘스트 교체권 적용
+  const day = S.days[date];
+  if(day?.swap){ const i=list.findIndex(m=>m.id===day.swap.from); if(i>=0 && MIS[day.swap.to]) list[i]=MIS[day.swap.to]; }
+  list.sort((a,b)=>SLOTORDER.indexOf(a.slot)-SLOTORDER.indexOf(b.slot));
+  return list.map(m=>inst(m,tier));
+}
+function mainQuest(date){
+  const p=p_(); const gs=p.goals.filter(g=>g.text.trim()); if(!gs.length) return null;
+  const di=dayIndex(date), g=gs[di % gs.length], t=tierFor(date), n=[10,25,40,60][t-1];
+  const due = g.due ? ` · D-${Math.max(0,diffDays(today(), g.due))}` : '';
+  return {id:'main', kind:'main', title:`메인 퀘스트: ${g.text}`, desc:`${n}분 동안 이 목표에만 집중하기${due}`, v:'timer', n, tier:t,
+    stat:GOALT[g.type][1], slot:'day', xp:xpOf('timer',t,n)+20, anchor: p.plan ? 'IF-THEN · '+p.plan : ''};
+}
+function specials(date){
+  const out=[]; const di=dayIndex(date); const prev=addDays(date,-1);
+  if(prev>=S.startDay && S.days[prev]?.result==='fail')
+    out.push({id:'recover', kind:'spec', title:'회복 퀘스트: 나에게 친절하게', v:'note', n:30, stat:'SPI', slot:'am', xp:40,
+      desc:'어제를 놓쳤어요. 하루 놓친 건 습관 형성에 큰 영향이 없어요. 친한 친구가 같은 상황이라면 해줄 말을 나에게 써보고, 오늘 할 행동 하나로 끝내세요.', anchor:''});
+  if(di>0 && di%7===6)
+    out.push({id:'weekly', kind:'spec', title:'주간 회고', v:'note', n:40, stat:'DIS', slot:'night', xp:60,
+      desc:'① 가장 잘 지킨 퀘스트 ② 가장 어려웠던 순간과 이유 ③ 다음 주에 바꿀 한 가지', anchor:''});
+  return out;
+}
+function allQuests(date){ return [...specials(date), ...(mainQuest(date)?[mainQuest(date)]:[]), ...genDaily(date)]; }
+function dayRec(date){ return S.days[date] || (S.days[date]={done:{},notes:{}}); }
+
+/* =========================================================
+   6. 하루 결산 (패널티 · 스트릭 · "두 번 연속은 놓치지 않기")
+   ========================================================= */
+function evalDay(date){
+  const list = genDaily(date); const rec = S.days[date] || {done:{}};
+  const cnt = list.filter(q=>rec.done?.[q.id]).length;
+  return {ok: cnt >= Math.ceil(list.length*0.6), cnt, total:list.length};
+}
+function processDays(){
+  const t = today(); let d = S.lastProcessed ? addDays(S.lastProcessed,1) : S.startDay; const notes=[]; let guard=0;
+  while(d < t && guard++ < 400){
+    if(d >= S.startDay){
+      const {ok,cnt,total} = evalDay(d); const rec = dayRec(d); rec.result = ok ? 'success' : 'fail';
+      if(ok){ S.streak++; S.best=Math.max(S.best,S.streak); }
+      else{
+        const prevFail = S.days[addDays(d,-1)]?.result === 'fail';
+        if(S.hard){
+          const pen = 20 * tierFor(d); S.xp = Math.max(0, S.xp - pen); S.streak = 0;
+          notes.push(`[페널티] ${d} 일일 퀘스트 ${cnt}/${total} · XP -${pen} · 연속 기록 초기화`);
+        } else if(prevFail){
+          S.streak = 0; notes.push(`[경고] 이틀 연속 미달성 · 연속 기록이 초기화되었습니다.`);
+        } else {
+          notes.push(`[알림] ${d} 일일 퀘스트 ${cnt}/${total} · 한 번은 괜찮아요. 두 번 연속만 피하세요. 연속 기록은 보호되었습니다.`);
+        }
+      }
+    }
+    S.lastProcessed = d; d = addDays(d,1);
+  }
+  if(notes.length){
+    const fails = notes.length;
+    const list = fails>2 ? [`[결산] 지난 기간 중 ${fails}일 달성 기준 미달 · 현재 연속 기록 ${S.streak}일`, notes[notes.length-1]] : notes;
+    S.notice = {d:t, list};
+  }
+  save();
+}
+
+/* =========================================================
+   7. 보상 · 레벨업
+   ========================================================= */
+function gain(xp, stat, title){
+  const before = S.level, rb = rankIdx(S.level);
+  S.xp += xp; S.total += xp; if(stat) S.statPts[stat] = (S.statPts[stat]||0) + Math.max(1, Math.round(xp/15));
+  while(S.xp >= need(S.level)){ S.xp -= need(S.level); S.level++; }
+  save();
+  toast(`<b>+${xp} XP</b> · ${esc(title)}${stat?` · ${STATS[stat]} ↑`:''}`);
+  if(S.level > before) setTimeout(()=>levelUp(before, rb), 450);
+}
+function complete(q, note){
+  const d=today(), rec=dayRec(d); if(rec.done[q.id]) return;
+  rec.done[q.id] = Date.now(); if(note) rec.notes[q.id] = note;
+  S.log.push({d, id:q.id, t:q.title, s:q.stat, x:q.xp, ts:Date.now()});
+  gain(q.xp, q.stat, q.title);
+  const list = genDaily(d);
+  if(!rec.allClear && list.every(x=>rec.done[x.id])){ rec.allClear=true; setTimeout(()=>gain(30,null,'일일 퀘스트 올 클리어 보너스'),700); }
+  save(); render();
+}
+
+/* =========================================================
+   8. 캐릭터 (오리지널 SVG · 랭크마다 진화)
+   ========================================================= */
+function charSVG(ri, uid='c'){
+  const R = RANKS[ri];
+  const acc = ri===5 ? '#b27bff' : R.col;
+  const acc2 = ri===5 ? '#4aa8ff' : '#b6ecff';
+  const slouch = ri===0;
+  const coat = ri>=2;
+  const eyeCol = ri>=2 ? acc : '#2a2f3a';
+  const auraOp = [0,.28,.42,.58,.72,.9][ri];
+  const id = s => `${uid}${s}`;
+  const parts = [];
+  parts.push(`<defs>
+    <radialGradient id="${id('ag')}" cx="50%" cy="65%" r="55%"><stop offset="0" stop-color="${acc}" stop-opacity=".9"/><stop offset=".55" stop-color="${acc}" stop-opacity=".35"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id('coat')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ri>=5?'#1c1636':'#16203a'}"/><stop offset="1" stop-color="#070a14"/></linearGradient>
+    <linearGradient id="${id('hood')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ri===0?'#555b68':'#2a3a5c'}"/><stop offset="1" stop-color="${ri===0?'#30343d':'#141d33'}"/></linearGradient>
+    <linearGradient id="${id('arm')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d6ea"/><stop offset=".5" stop-color="#6b7a96"/><stop offset="1" stop-color="#2a3550"/></linearGradient>
+    <linearGradient id="${id('blade')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${acc}"/></linearGradient>
+    <filter id="${id('gl')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="${id('bl')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>`);
+  // 그림자
+  parts.push(`<ellipse cx="100" cy="286" rx="${46+ri*4}" ry="8" fill="#000" opacity=".55"/>`);
+  // 마법진 (A+)
+  if(ri>=4){
+    parts.push(`<g filter="url(#${id('gl')})" opacity=".9">
+      <ellipse class="mc" cx="100" cy="284" rx="78" ry="15" fill="none" stroke="${acc}" stroke-width="1.6" stroke-dasharray="10 6 2 6"/>
+      <ellipse class="mc" style="animation-direction:reverse" cx="100" cy="284" rx="60" ry="11" fill="none" stroke="${acc2}" stroke-width="1" stroke-dasharray="3 5"/>
+    </g>`);
+  }
+  // 오라
+  if(ri>=1){
+    parts.push(`<g class="aura" opacity="${auraOp}"><path filter="url(#${id('bl')})" fill="url(#${id('ag')})"
+      d="M100 ${ri>=4?-6:14} C ${ri>=4?150:136} 40 ${ri>=4?172:156} 110 160 170 C 176 220 162 270 150 288 L 50 288 C 38 270 24 220 40 170 C ${ri>=4?28:44} 110 ${ri>=4?50:64} 40 100 ${ri>=4?-6:14}Z"/></g>`);
+    if(ri>=5) parts.push(`<g class="aura" style="animation-delay:-1.2s" opacity=".55"><path filter="url(#${id('bl')})" fill="#4aa8ff" opacity=".35" d="M100 30 C 130 70 140 120 134 180 C 130 230 120 270 116 288 L 84 288 C 80 270 70 230 66 180 C 60 120 70 70 100 30Z"/></g>`);
+  }
+  // 망토 (A+)
+  if(ri>=4) parts.push(`<path class="cape" d="M72 94 Q 50 170 42 266 Q 70 254 100 266 Q 130 254 158 266 Q 150 170 128 94 Z" fill="url(#${id('coat')})" stroke="${acc}" stroke-opacity=".7" stroke-width="1.2"/>`);
+  // S 후광
+  if(ri>=5) parts.push(`<g filter="url(#${id('gl')})" opacity=".9"><circle cx="100" cy="58" r="34" fill="none" stroke="${acc}" stroke-width="1.5" stroke-dasharray="2 4"/>
+    <path d="M70 40 L76 22 L84 36 L92 14 L100 32 L108 14 L116 36 L124 22 L130 40" fill="none" stroke="${acc}" stroke-width="2"/></g>`);
+
+  const body = [];
+  // 다리 / 신발
+  body.push(`<path d="M77 168 L123 168 L121 278 L105 278 L100 204 L95 278 L79 278 Z" fill="${coat?'#0d1220':'#262b36'}"/>`);
+  body.push(`<path d="M76 276 h22 v6 q0 5 -6 5 h-18 q-4 0 -2 -6z M102 276 h22 l2 6 q2 5 -3 5 h-15 q-6 0 -6 -5z" fill="${ri>=3?'#1b2236':'#111'}"/>`);
+  if(ri>=3) body.push(`<path d="M80 236 h16 M104 236 h16" stroke="${acc}" stroke-width="1.5" opacity=".7"/>`);
+  // 몸통
+  if(!coat){
+    body.push(`<path d="M68 92 Q100 82 132 92 L137 140 L128 178 L72 178 L63 140 Z" fill="url(#${id('hood')})"/>`);
+    body.push(`<path d="M84 150 L116 150 L112 168 L88 168 Z" fill="none" stroke="#000" stroke-opacity=".3"/>`);
+    body.push(`<path d="M96 92 L95 122 M104 92 L105 122" stroke="#ddd" stroke-opacity=".5" stroke-width="1.2"/>`);
+    if(ri===1) body.push(`<path d="M63 140 L72 178 L128 178 L137 140" fill="none" stroke="${acc}" stroke-width="1.2" opacity=".8"/>`);
+  } else {
+    body.push(`<path d="M74 92 L126 92 L125 176 L75 176 Z" fill="#0b0f1a"/>`);
+    body.push(`<path d="M66 90 Q84 85 97 93 L95 176 L ${ri>=3?86:90} ${ri>=3?248:232} L64 ${ri>=3?244:228} L60 150 Z" fill="url(#${id('coat')})" stroke="${acc}" stroke-opacity=".75" stroke-width="1.2"/>`);
+    body.push(`<path d="M134 90 Q116 85 103 93 L105 176 L ${ri>=3?114:110} ${ri>=3?248:232} L136 ${ri>=3?244:228} L140 150 Z" fill="url(#${id('coat')})" stroke="${acc}" stroke-opacity=".75" stroke-width="1.2"/>`);
+    body.push(`<rect x="75" y="166" width="50" height="6" fill="#1a2238" stroke="${acc}" stroke-opacity=".6" stroke-width=".8"/><rect x="96" y="165" width="8" height="8" fill="${acc}" opacity=".85"/>`);
+    body.push(`<path d="M82 82 L96 98 L100 90 L104 98 L118 82 L113 76 L100 86 L87 76 Z" fill="#0e1424" stroke="${acc}" stroke-opacity=".8" stroke-width="1"/>`);
+  }
+  // 팔
+  const sleeve = coat ? `url(#${id('coat')})` : `url(#${id('hood')})`;
+  body.push(`<path d="M69 94 Q57 120 55 152 L57 186 L70 186 L72 152 L79 112 Z" fill="${sleeve}" ${coat?`stroke="${acc}" stroke-opacity=".5"`:''}/>`);
+  body.push(`<path d="M131 94 Q143 120 145 152 L143 186 L130 186 L128 152 L121 112 Z" fill="${sleeve}" ${coat?`stroke="${acc}" stroke-opacity=".5"`:''}/>`);
+  if(ri>=3) body.push(`<path d="M56 176 h15 v10 h-15z M129 176 h15 v10 h-15z" fill="#1a2238" stroke="${acc}" stroke-width="1"/>`);
+  body.push(`<circle cx="63.5" cy="192" r="6.5" fill="#e6c3a1"/><circle cx="136.5" cy="192" r="6.5" fill="#e6c3a1"/>`);
+  // 어깨 갑옷 (B+)
+  if(ri>=3){
+    body.push(`<path d="M56 100 Q58 80 84 84 L82 100 Q70 108 56 100Z" fill="url(#${id('arm')})" stroke="${acc}" stroke-width="1.2"/>`);
+    body.push(`<path d="M144 100 Q142 80 116 84 L118 100 Q130 108 144 100Z" fill="url(#${id('arm')})" stroke="${acc}" stroke-width="1.2"/>`);
+  }
+  // 단검 (B: 허리 / S: 손)
+  if(ri>=3 && ri<5) body.push(`<g filter="${ri>=4?`url(#${id('gl')})`:''}"><path d="M133 168 L137 222 L141 168 Z" fill="url(#${id('blade')})"/><rect x="131" y="160" width="12" height="4" fill="#2a3550" stroke="${acc}" stroke-width=".8"/><rect x="135" y="150" width="4" height="10" fill="#1a2238"/></g>`);
+  if(ri>=5){
+    body.push(`<g filter="url(#${id('gl')})"><rect x="133" y="185" width="7" height="12" fill="#1a2238"/><rect x="128" y="196" width="17" height="4" fill="#2a3550" stroke="${acc}"/><path d="M131 200 L136.5 262 L142 200 Z" fill="url(#${id('blade')})"/></g>`);
+    body.push(`<g filter="url(#${id('gl')})"><path d="M60 168 L63.5 222 L67 168 Z" fill="url(#${id('blade')})" transform="rotate(8 63 180)"/></g>`);
+  }
+  // 목 · 후드
+  if(ri===1 || ri===0) body.push(`<path d="M76 94 Q100 106 124 94 Q120 82 100 82 Q80 82 76 94Z" fill="#20283c"/>`);
+  if(slouch) body.push(`<path d="M72 96 Q70 28 100 26 Q130 28 128 96 Z" fill="url(#${id('hood')})"/>`);
+  body.push(`<rect x="93" y="74" width="14" height="16" fill="#d9b493"/>`);
+  // 머리
+  const hy = slouch ? 6 : 0;
+  const head = [];
+  head.push(`<ellipse cx="100" cy="${60+hy}" rx="17" ry="20" fill="#e9c9a8"/>`);
+  if(!slouch){
+    const spikes = ri>=2
+      ? 'M80 62 Q76 34 100 30 Q126 32 121 62 L118 48 L113 56 L110 42 L104 52 L100 38 L95 52 L89 42 L86 56 L82 48 Z'
+      : 'M82 58 Q80 36 100 34 Q121 35 119 58 L116 48 L109 52 L103 45 L97 52 L90 46 L85 53 Z';
+    head.push(`<path d="${spikes}" fill="#12141c"/>`);
+    if(ri>=2) head.push(`<path d="M84 34 Q90 22 100 24 Q96 28 98 32 Z M112 30 Q122 26 124 36 Q118 32 114 34Z" fill="#12141c"/>`);
+  } else {
+    head.push(`<path d="M80 ${62+hy} Q80 ${40+hy} 100 ${39+hy} Q120 ${40+hy} 120 ${62+hy} Q112 ${50+hy} 100 ${50+hy} Q88 ${50+hy} 80 ${62+hy}Z" fill="url(#${id('hood')})"/>`);
+  }
+  // 눈
+  if(ri>=2){
+    head.push(`<g class="eyeg" filter="url(#${id('gl')})"><path d="M89 ${62+hy} L97 ${61+hy} M103 ${61+hy} L111 ${62+hy}" stroke="${eyeCol}" stroke-width="2.6" stroke-linecap="round"/></g>`);
+  } else {
+    head.push(`<path d="M90 ${63+hy} L96 ${63+hy} M104 ${63+hy} L110 ${63+hy}" stroke="${eyeCol}" stroke-width="2" stroke-linecap="round"/>`);
+  }
+  head.push(`<path d="M87 ${56+hy} L96 ${57+hy} M104 ${57+hy} L113 ${56+hy}" stroke="#2a2420" stroke-width="1.6" opacity="${ri>=2?.9:.5}"/>`);
+  head.push(slouch ? `<path d="M96 ${73+hy} Q100 ${71+hy} 104 ${73+hy}" stroke="#7a5040" fill="none" stroke-width="1.3"/>`
+                   : `<path d="M96 72 L104 72" stroke="#7a5040" stroke-width="1.3"/>`);
+  parts.push(`<g class="breathe"><g ${slouch?'transform="translate(0 4)"':''}>${body.join('')}${head.join('')}</g></g>`);
+  // 입자
+  if(ri>=2){
+    let pt=''; const n=[0,0,6,9,13,18][ri];
+    for(let i=0;i<n;i++){ const x=50+((i*37)%100), y=180+((i*53)%100), r=1+((i*7)%3)*.6;
+      pt+=`<circle class="pt" style="animation-delay:${-(i*0.37)%3}s" cx="${x}" cy="${y}" r="${r}" fill="${i%3===0?acc2:acc}"/>`; }
+    parts.push(`<g filter="url(#${id('gl')})">${pt}</g>`);
+  }
+  return `<svg viewBox="0 -10 200 310" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+}
+
+/* =========================================================
+   9. 공통 UI
+   ========================================================= */
+function toast(html, ms=2600){ const el=document.createElement('div'); el.className='t'; el.innerHTML=html; $('#toast').appendChild(el); setTimeout(()=>el.remove(), ms); }
+function win(title, inner, cls=''){ return `<section class="win ${cls}"><div class="win-h">◆ ${title}<span class="bar"></span></div>${inner}</section>`; }
+function modal(html){ $('#modal').innerHTML = `<div class="modal" id="mbg">${html}</div>`; }
+function closeModal(){ $('#modal').innerHTML=''; clearInterval(timerTick); }
+function typeLines(el, lines, done, speed=26){
+  let li=0, ci=0; el.innerHTML=''; let cur=document.createElement('p'); cur.className='type cursor'; el.appendChild(cur);
+  (function step(){
+    if(!el.isConnected) return;               // 화면이 바뀌었으면 중단
+    if(li>=lines.length){ cur.classList.remove('cursor'); done&&done(); return; }
+    const L=lines[li];
+    if(ci<L.length){ cur.textContent+=L[ci++]; setTimeout(step, speed); }
+    else { li++; ci=0; if(li<lines.length){ cur.classList.remove('cursor'); cur=document.createElement('p'); cur.className='type cursor'; el.appendChild(cur); } setTimeout(step, 380); }
+  })();
+}
+function radar(st, size=220){
+  const keys=Object.keys(STATS), c=size/2, R=size/2-34, max=Math.max(20, ...keys.map(k=>st[k]));
+  const pt=(i,v)=>{ const a=-Math.PI/2 + i*2*Math.PI/keys.length; return [c+Math.cos(a)*R*v, c+Math.sin(a)*R*v]; };
+  let g='';
+  [.25,.5,.75,1].forEach(f=>{ g+=`<polygon points="${keys.map((k,i)=>pt(i,f).join(',')).join(' ')}" fill="none" stroke="rgba(79,195,255,.2)"/>`; });
+  keys.forEach((k,i)=>{ const [x,y]=pt(i,1), [lx,ly]=pt(i,1.22); g+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="rgba(79,195,255,.15)"/><text x="${lx}" y="${ly+4}" fill="#8aa0c4" font-size="11" text-anchor="middle">${STATS[k]} ${st[k]}</text>`; });
+  g+=`<polygon points="${keys.map((k,i)=>pt(i,st[k]/max).join(',')).join(' ')}" fill="rgba(79,195,255,.25)" stroke="#4fc3ff" stroke-width="2" style="filter:drop-shadow(0 0 6px #4fc3ff)"/>`;
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size+40}px;display:block;margin:0 auto">${g}</svg>`;
+}
+
+/* =========================================================
+   10. 시작 화면 · 온보딩
+   ========================================================= */
+let OB = null;
+function renderBoot(){
+  $('#tabs').classList.add('hide');
+  $('#app').innerHTML = `<div style="height:12vh"></div>` + win('SYSTEM',
+    `<div id="bootTxt"></div><div id="bootBtn" class="hide" style="margin-top:16px">
+      <button class="btn" id="accept">수락한다</button>
+      <p class="small muted" style="text-align:center;margin-top:10px">약 3~4분 · 데이터는 이 기기 브라우저에만 저장됩니다</p></div>`);
+  typeLines($('#bootTxt'), ['[ASCEND] 변화하려는 의지가 감지되었습니다.','당신의 현재 상태를 분석해 맞춤 퀘스트를 생성합니다.','66일 각성 프로그램을 시작하시겠습니까?'],
+    ()=>$('#bootBtn').classList.remove('hide'));
+  $('#accept').onclick = ()=>{ startOB(); };
+}
+function startOB(prefill){
+  OB = {i:0, a: prefill ? JSON.parse(JSON.stringify(prefill)) : {
+    times:{sleep:'01:00', wake:'08:30'}, confidence:5, goals:[{type:'project', text:'', due:''}], habits:[], triggers:[], areas:[] }};
+  renderOB();
+}
+const obList = () => Q.filter(q=>!q.skip || !q.skip(OB.a));
+function obValid(q){
+  const v=OB.a[q.id];
+  if(q.optional) return true;
+  switch(q.type){
+    case 'text': return (v||'').trim().length>0;
+    case 'multi': return (v||[]).length>0;
+    case 'goals': return OB.a.goals.some(g=>g.text.trim());
+    case 'obstacle': return !!OB.a.obstacle;
+    case 'times': case 'slider': return true;
+    default: return !!v;
+  }
+}
+function renderOB(){
+  $('#tabs').classList.add('hide');
+  const L=obList(); const q=L[OB.i]; const a=OB.a;
+  let body='';
+  if(q.type==='text') body=`<input class="inp" id="f" maxlength="16" placeholder="${q.ph}" value="${esc(a[q.id]||'')}">`;
+  if(q.type==='textarea') body=`<textarea class="inp" id="f" placeholder="${esc(q.ph||'')}">${esc(a[q.id]||'')}</textarea>`;
+  if(q.type==='single' || q.type==='multi'){
+    const opts = q.dyn ? q.dyn(a) : q.opts; const cur=a[q.id];
+    body = opts.map(o=>{ const on = q.type==='multi' ? (cur||[]).includes(o[0]) : cur===o[0];
+      return `<button class="opt ${on?'on':''}" data-v="${o[0]}">${esc(o[1])}${o[2]?`<small>${esc(o[2])}</small>`:''}</button>`; }).join('');
+  }
+  if(q.type==='times') body=`<div class="row"><div><label class="lb">평소 잠드는 시간</label><input class="inp" type="time" id="ts" value="${a.times.sleep}"></div>
+    <div><label class="lb">평소 일어나는 시간</label><input class="inp" type="time" id="tw" value="${a.times.wake}"></div></div>`;
+  if(q.type==='slider') body=`<div class="bignum glow" id="cv">${a.confidence}</div><input type="range" class="slider" id="f" min="1" max="10" value="${a.confidence}">
+    <div class="row small muted"><span>1 · 전혀 자신 없음</span><span style="text-align:right">10 · 확실히 지킨다</span></div>`;
+  if(q.type==='goals'){
+    body = a.goals.map((g,i)=>`<div class="goal"><div class="row"><select class="inp" data-gi="${i}" data-k="type">${Object.entries(GOALT).map(([k,v])=>`<option value="${k}" ${g.type===k?'selected':''}>${v[0]}</option>`).join('')}</select>
+      <input class="inp" type="date" data-gi="${i}" data-k="due" value="${g.due}" title="기한(선택)"></div>
+      <input class="inp" style="margin-top:8px" data-gi="${i}" data-k="text" maxlength="40" placeholder="${i===0?'예: 데이터 분석 포트폴리오 2개 완성':'목표 '+(i+1)}" value="${esc(g.text)}">
+      ${i>0?`<button class="btn ghost small" style="margin-top:6px;padding:6px" data-rm="${i}">삭제</button>`:''}</div>`).join('')
+      + (a.goals.length<3?`<button class="btn ghost" id="addg">+ 목표 추가</button>`:'') + `<p class="small muted">날짜는 기한(선택) · 첫 번째 목표 = 가장 중요한 목표</p>`;
+  }
+  if(q.type==='obstacle'){
+    body = Object.entries(OBST).map(([k,v])=>`<button class="opt ${a.obstacle===k?'on':''}" data-v="${k}">${v[0]}</button>`).join('')
+      + (a.obstacle?`<label class="lb">If-Then 계획 (직접 고쳐도 돼요)</label><textarea class="inp" id="plan" style="min-height:70px">${esc(a.plan||OBST[a.obstacle][1])}</textarea>`:'');
+  }
+  $('#app').innerHTML = `<div style="height:4vh"></div>
+    <div class="chap">CHAPTER ${['현재 상태','바꾸고 싶은 것','도전 방식'].indexOf(q.ch)+1} · ${q.ch}</div>
+    <div class="prog"><i style="width:${(OB.i+1)/L.length*100}%"></i></div>
+    <div class="small muted" style="text-align:right">${OB.i+1} / ${L.length}</div>`
+    + win('QUESTION', `<h2>${esc(q.q)}</h2>${q.sub?`<p class="small muted">${esc(q.sub)}</p>`:''}<div style="margin-top:12px">${body}</div>
+      <div class="navrow">${OB.i>0?'<button class="btn ghost" id="back">이전</button>':''}<button class="btn" id="next" ${obValid(q)?'':'disabled'}>${OB.i===L.length-1?'분석 시작':(q.optional&&!a[q.id]?'건너뛰기':'다음')}</button></div>`);
+  const refresh = ()=>{ $('#next').disabled = !obValid(q); };
+  // events
+  const f=$('#f');
+  if(f && (q.type==='text'||q.type==='textarea')){ f.oninput=()=>{ a[q.id]=f.value; refresh(); if(q.optional) $('#next').textContent = f.value.trim()?(OB.i===L.length-1?'분석 시작':'다음'):'건너뛰기'; }; f.focus(); }
+  if(q.type==='slider') f.oninput=()=>{ a.confidence=+f.value; $('#cv').textContent=f.value; };
+  if(q.type==='times'){ $('#ts').onchange=e=>a.times.sleep=e.target.value; $('#tw').onchange=e=>a.times.wake=e.target.value; }
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;
+    if(q.type==='multi'){
+      let cur=a[q.id]||[];
+      if(v==='none') cur = cur.includes('none')?[]:['none'];
+      else { cur=cur.filter(x=>x!=='none'); cur = cur.includes(v)? cur.filter(x=>x!==v) : (cur.length<q.max? [...cur,v] : cur); }
+      a[q.id]=cur;
+      if(q.id==='areas' && a.priority && !cur.includes(a.priority)) a.priority=null;
+    } else if(q.type==='obstacle'){ a.obstacle=v; a.plan=OBST[v][1]; }
+    else { a[q.id]=v; renderOB(); setTimeout(()=>{ if(OB.i<obList().length-1){ OB.i++; renderOB(); } }, 160); return; }
+    renderOB();
+  });
+  if(q.type==='obstacle' && $('#plan')) $('#plan').oninput=e=>a.plan=e.target.value;
+  if(q.type==='goals'){
+    document.querySelectorAll('[data-gi]').forEach(el=>{ el.oninput=el.onchange=()=>{ a.goals[+el.dataset.gi][el.dataset.k]=el.value; refresh(); }; });
+    $('#addg') && ($('#addg').onclick=()=>{ a.goals.push({type:'etc',text:'',due:''}); renderOB(); });
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ a.goals.splice(+b.dataset.rm,1); renderOB(); });
+  }
+  $('#back') && ($('#back').onclick=()=>{ OB.i--; renderOB(); });
+  $('#next').onclick=()=>{ if(!obValid(q)) return; if(OB.i<L.length-1){ OB.i++; renderOB(); } else finishOB(); };
+}
+function buildProfile(a){
+  const habits=(a.habits||[]).filter(Boolean);
+  const hasBad = habits.some(h=>h!=='none');
+  return {
+    name:(a.name||'플레이어').trim(), life:a.life, sleep:a.sleep, bed:a.times.sleep, wake:a.times.wake, diet:a.diet, exercise:a.exercise,
+    predict:a.predict, free:a.free, place:a.place, areas:a.areas, priority:a.priority||a.areas[0],
+    goals:a.goals.filter(g=>g.text.trim()), obstacle:a.obstacle, plan:(a.plan||'').trim(),
+    habits: hasBad?habits.filter(h=>h!=='none'):['none'], triggers: hasBad?(a.triggers||[]):[], replace: hasBad?a.replace:null,
+    attempts:a.attempts, ready:a.ready, confidence:a.confidence, style:a.style, proud:(a.proud||'').trim(),
+  };
+}
+function finishOB(){
+  const p = buildProfile(OB.a);
+  if(S && S.profile){ // 재평가: 진행 상황 유지
+    S.profile = p; S.answers = OB.a; S.hard = p.style==='all' ? true : S.hard;
+    save(); OB=null; toast('<b>재평가 완료</b> · 오늘부터 새 퀘스트가 적용됩니다'); showTab('quest'); return;
+  }
+  const t=today();
+  S = { v:1, created:Date.now(), seed:Math.floor(Math.random()*1e9), profile:p, answers:OB.a,
+    baseStats:initStats(p), statPts:{}, level:1, xp:0, total:0, streak:0, best:0, hard:p.style==='all',
+    startDay:t, lastProcessed:addDays(t,-1), days:{}, log:[], urges:0, timer:null };
+  save(); OB=null; renderAnalysis();
+}
+
+/* =========================================================
+   11. 분석 결과 (진단 → 프로그램 → 계약)
+   ========================================================= */
+function renderAnalysis(){
+  const p=p_(), st=S.baseStats;
+  const sorted=Object.keys(st).sort((a,b)=>st[b]-st[a]);
+  const strong=sorted.slice(0,2), weak=sorted.slice(-2).reverse();
+  $('#app').innerHTML = `<div style="height:8vh"></div>` + win('ANALYZING', `<div id="an"></div>`);
+  typeLines($('#an'), ['플레이어 데이터 수신 완료.','수면 · 습관 · 위험 패턴 분석 중...','최적 퀘스트 루트를 계산하고 있습니다...'], ()=>setTimeout(show, 400), 18);
+  function show(){
+    const hb=p.habits.filter(h=>h!=='none');
+    const n=genDaily(today()).length, t0=startTier(p);
+    const why=[];
+    if(badSleep(p)) why.push('수면이 흔들리고 있어 <b>수면 퀘스트를 매일 1개</b> 고정했어요. 수면이 잡히면 다른 습관도 같이 따라오는 경우가 많아요.');
+    if(['stuck','rebuild'].includes(p.life)) why.push('지금은 의욕이 생기길 기다리기보다 <b>작고 즐거운 행동부터</b> 하는 것이 효과적이라 "행동 활성화" 퀘스트를 넣었어요.');
+    if(p.attempts==='many'||p.ready==='basic') why.push('이전 시도가 많았거나 시작이 어렵다고 해서 <b>가장 쉬운 단계(Lv1)</b>에서 시작해요. 쉬워 보여도 매일 하는 게 핵심이에요.');
+    if(hb.length) why.push(`끊고 싶은 습관은 의지보다 <b>환경을 바꾸는 퀘스트</b>(마찰 만들기)부터 시작해요.`);
+    why.push(`하루 <b>${n}개</b> 퀘스트 + 메인 퀘스트. 최근 7일 달성률이 50% 아래로 떨어지면 자동으로 한 단계 쉬워져요.`);
+    $('#app').innerHTML = `<div style="height:2vh"></div>`
+    + win('PLAYER ANALYSIS', `<div class="charbox" style="height:220px">${charSVG(0,'an')}</div>
+      <div style="text-align:center"><div class="chap">PLAYER</div><h2 class="glow" style="font-size:24px">${esc(p.name)}</h2>
+      <span class="rank" style="color:${RANKS[0].col}">E</span> <span class="muted small">Lv.1 · ${RANKS[0].title}</span></div>
+      ${radar(st)}
+      <div class="row" style="align-items:flex-start;margin-top:6px"><div><div class="small muted">강점</div><div class="chips" style="margin-top:4px">${strong.map(k=>`<span class="chip c">${STATS[k]}</span>`).join('')}</div></div>
+      <div><div class="small muted">약점</div><div class="chips" style="margin-top:4px">${weak.map(k=>`<span class="chip r">${STATS[k]}</span>`).join('')}</div></div></div>
+      <p style="margin-top:12px"><span class="muted small">우선 집중 영역</span><br><b class="glow">${AREA[p.priority].name}</b> · 메인 퀘스트 <b>${esc(p.goals[0]?.text||'-')}</b></p>`)
+    + (hb.length ? win('RISK PATTERN', `<p>${p.triggers.length?p.triggers.map(k=>`<span class="chip r">${TRIG[k]}</span>`).join(' '):''} → ${hb.map(h=>`<span class="chip r">${HABIT[h]}</span>`).join(' ')}</p>
+      <p class="small muted">이 조합이 나타나는 순간이 가장 위험해요. 미리 정한 대체 행동:</p>
+      <div class="notice c">IF ${p.triggers.map(k=>TRIG[k]).join(' · ')||'충동이 오면'} → THEN <b>${REPL[p.replace]||'-'}</b></div>`) : '')
+    + win('IF-THEN PLAN', `<p class="small muted">목표를 방해하는 장애물: <b style="color:var(--text)">${OBST[p.obstacle][0]}</b></p><div class="notice c">${esc(p.plan)}</div>
+      <p class="small muted">"만약 ~하면 → ~한다"로 미리 정해두면, 그 상황이 오는 순간 행동이 자동으로 따라오기 쉬워져요.</p>`)
+    + win('PROGRAM · 66 DAYS', `<div class="kv"><div><b>${n}+1</b><span>하루 퀘스트</span></div><div><b>Lv${t0}</b><span>시작 난이도</span></div><div><b>${STEP[p.style]}일</b><span>난이도 상승 주기</span></div></div>
+      <p style="margin-top:12px"><b class="glow">D1–14 적응기</b> <span class="muted small">작게, 매일 하는 것만 목표</span><br>
+      <b class="glow">D15–42 성장기</b> <span class="muted small">난이도 상승 · 주간 회고</span><br>
+      <b class="glow">D43–66 고정기</b> <span class="muted small">의식하지 않아도 하게 되는 단계</span></p>
+      <p class="small muted">모드: ${S.hard?'<b style="color:var(--red)">HARD</b> · 미달성 시 XP 패널티':'NORMAL · 하루 놓쳐도 연속 기록 보호, 이틀 연속이면 초기화'}</p>`)
+    + win('WHY THIS ROUTE', `<ul class="sci">${why.map(w=>`<li>${w}</li>`).join('')}</ul>`)
+    + `<button class="btn" id="go" style="margin:16px 0 30px">계약하고 시작하기</button>`;
+    $('#go').onclick = renderContract;
+  }
+}
+function renderContract(){
+  $('#app').innerHTML = `<div style="height:10vh"></div>` + win('CONTRACT', `<h2 style="text-align:center">66일 동안<br>나 자신과 계약합니다</h2>
+    <p class="small muted" style="text-align:center">버튼을 길게 눌러 계약을 확정하세요</p>
+    <div class="hold" id="hold"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="#4fc3ff" stroke-width="3" stroke-dasharray="295" stroke-dashoffset="295" id="hc" style="filter:drop-shadow(0 0 4px #4fc3ff)"/></svg>길게 누르기</div>`);
+  const h=$('#hold'), c=$('#hc'); let t0=0, raf=0;
+  const step=()=>{ const k=Math.min(1,(performance.now()-t0)/1600); c.setAttribute('stroke-dashoffset', 295*(1-k)); if(k>=1){ stop(); done(); } else raf=requestAnimationFrame(step); };
+  const start=e=>{ e.preventDefault(); t0=performance.now(); raf=requestAnimationFrame(step); };
+  const stop=()=>{ cancelAnimationFrame(raf); if(+c.getAttribute('stroke-dashoffset')>0) c.setAttribute('stroke-dashoffset',295); };
+  h.onpointerdown=start; h.onpointerup=h.onpointerleave=h.onpointercancel=stop;
+  function done(){ h.innerHTML='계약 완료'; if(navigator.vibrate) navigator.vibrate(80);
+    setTimeout(()=>{ toast('<b>[SYSTEM]</b> 일일 퀘스트가 도착했습니다'); showTab('quest'); }, 500); }
+}
+
+/* =========================================================
+   12. 메인 탭
+   ========================================================= */
+let TAB='quest';
+function showTab(t){ TAB=t; render(); window.scrollTo(0,0); }
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function render(){
+  if(!S || !S.profile){ renderBoot(); return; }
+  if(OB) return;
+  $('#tabs').classList.remove('hide');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===TAB));
+  ({status:renderStatus, quest:renderQuest, log:renderLog, set:renderSet})[TAB]();
+}
+
+function renderStatus(){
+  const p=p_(), ri=rankIdx(S.level), R=RANKS[ri], di=dayIndex(today());
+  const st=Object.fromEntries(Object.keys(STATS).map(k=>[k,statVal(k)]));
+  $('#app').innerHTML = win('STATUS', `
+    <div class="charbox">${charSVG(ri,'st')}</div>
+    <div class="lvl"><div><div class="chap">PLAYER</div><div style="font-size:20px;font-weight:900">${esc(p.name)}</div><div class="small muted">칭호 · ${R.title}</div></div>
+      <div style="text-align:right"><span class="rank" style="color:${R.col};text-shadow:0 0 12px ${R.col}">${R.r}</span><div class="n gold">Lv.${S.level}</div></div></div>
+    <div class="xpbar"><i style="width:${S.xp/need(S.level)*100}%"></i></div>
+    <div class="small muted" style="display:flex;justify-content:space-between"><span>XP ${S.xp} / ${need(S.level)}</span><span>${ri<5?`다음 랭크 ${RANKS[ri+1].r} · Lv.${RANKS[ri+1].min}`:'최고 랭크'}</span></div>`)
+  + win('STATS', Object.keys(STATS).map(k=>`<div class="stat"><span>${STATS[k]} <span class="muted small">${k}</span></span><div class="b"><i style="width:${Math.min(100,st[k]/40*100)}%"></i></div><span class="v">${st[k]}</span></div>`).join(''))
+  + win('PROGRESS', `<div class="kv"><div><b>D${Math.min(di+1,999)}</b><span>/ 66일</span></div><div><b>${S.streak}</b><span>연속 달성</span></div><div><b>${S.best}</b><span>최고 기록</span></div></div>
+    <div class="xpbar" style="margin-top:12px"><i style="width:${Math.min(100,(di+1)/66*100)}%;background:linear-gradient(90deg,#7b5cff,#b27bff)"></i></div>
+    <p class="small muted">${phaseOf(di)[0]} · ${phaseOf(di)[1]}</p>`)
+  + (p.proud ? win('MEMORY', `<p class="small muted">당신이 자랑스러웠던 때</p><p>"${esc(p.proud)}"</p>`) : '');
+}
+
+let timerTick=null;
+function renderQuest(){
+  processDays();
+  const d=today(), rec=dayRec(d), p=p_(), di=dayIndex(d), dt=parseKey(d);
+  const notes = (S.notice && S.notice.d===d) ? S.notice.list : [];
+  const list=genDaily(d), main=mainQuest(d), sp=specials(d);
+  const doneN=list.filter(q=>rec.done[q.id]).length;
+  const goal=Math.ceil(list.length*0.6);
+  const fresh = (dt.getDay()===1 || dt.getDate()===1) && di>0;
+  const card = q => {
+    const done=!!rec.done[q.id]; const running = S.timer && S.timer.qid===q.id && S.timer.d===d;
+    const icon = q.kind==='main'?'★':q.kind==='spec'?'✧':SLOT[q.slot][0];
+    const vlabel = q.v==='timer'?`⏱ ${q.n}분 타이머`:q.v==='note'?`✎ 기록 ${q.n}자+`:'✓ 확인';
+    return `<div class="q ${done?'done':''} ${q.kind==='main'?'main':''} ${q.kind==='spec'?'spec':''}">
+      <div class="ic">${icon}</div>
+      <div class="bd"><div class="qt">${esc(q.title)}</div>${q.desc?`<div class="qd">${esc(q.desc)}</div>`:''}
+        ${q.anchor?`<div class="ifthen">${esc(q.anchor)}</div>`:''}
+        <div class="meta"><span><b>+${q.xp}</b> XP</span><span>${STATS[q.stat]}</span><span>${vlabel}</span>${q.tier?`<span>Lv${q.tier}</span>`:''}</div></div>
+      <button class="go" data-q="${q.id}">${done?'완료':running?'진행 중':'수행'}</button></div>`;
+  };
+  const canSwap = !rec.swap && list.some(q=>!rec.done[q.id] && !MIS[q.id].habit);
+  $('#app').innerHTML =
+    `<div class="row" style="margin:4px 2px"><div><div class="chap">DAY ${di+1} · ${phaseOf(di)[0]}</div><div style="font-weight:900;font-size:18px">${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</div></div>
+      <div style="text-align:right"><span class="gold" style="font-family:var(--num);font-weight:900">Lv.${S.level}</span><div class="small muted">🔥 ${S.streak}일 연속</div></div></div>`
+    + (notes.length ? `<div class="notice">${notes.map(esc).join('<br>')}<div style="text-align:right;margin-top:6px"><button class="btn ghost small" id="dn" style="display:inline-block;width:auto;padding:4px 12px">확인</button></div></div>` : '')
+    + (fresh ? `<div class="notice v">✧ <b>새 출발 지점</b> · ${dt.getDate()===1?'새 달':'새 주'}가 시작됐어요. 지난 기록은 지난 것. 오늘이 새로 시작하기 좋은 날입니다.</div>`:'')
+    + (sp.length ? `<div class="sec-t"><span>SPECIAL</span></div>`+sp.map(card).join('') : '')
+    + (main ? `<div class="sec-t"><span>MAIN QUEST</span></div>`+card(main) : '')
+    + `<div class="sec-t"><span>DAILY QUEST · ${doneN}/${list.length}</span><span class="small" style="letter-spacing:0">달성 기준 ${goal}개</span></div>`
+    + list.map(card).join('')
+    + `<div class="row" style="margin-top:12px">
+        <button class="btn ghost" id="swap" ${canSwap?'':'disabled'}>⟳ 퀘스트 교체 (1회)</button>
+        <button class="btn red" id="urge">⚠ 충동 대응</button></div>
+       <p class="small muted" style="text-align:center;margin-top:10px">하루는 새벽 4시에 바뀝니다 · 기준 미달 시 ${S.hard?'XP 패널티':'다음 날 회복 퀘스트'}</p>`;
+  document.querySelectorAll('.go').forEach(b=>b.onclick=()=>{
+    const q=[...sp, ...(main?[main]:[]), ...list].find(x=>x.id===b.dataset.q); if(!q || rec.done[q.id]) return; openQuest(q);
+  });
+  $('#swap').onclick=openSwap; $('#urge').onclick=openUrge;
+  $('#dn') && ($('#dn').onclick=()=>{ S.notice=null; save(); render(); });
+}
+
+function openQuest(q){
+  const d=today();
+  if(q.v==='check'){
+    modal(win('QUEST', `<h2>${esc(q.title)}</h2><p class="muted">${esc(q.desc)}</p>${q.anchor?`<div class="ifthen notice c small">${esc(q.anchor)}</div>`:''}
+      <p class="small muted">정말 수행했나요? 스스로에게 정직한 것도 스탯입니다.</p>
+      <div class="navrow"><button class="btn ghost" id="mx">취소</button><button class="btn" id="ok">수행 완료</button></div>`));
+    $('#mx').onclick=closeModal; $('#ok').onclick=()=>{ closeModal(); complete(q); };
+  }
+  if(q.v==='note'){
+    modal(win('QUEST · RECORD', `<h2>${esc(q.title)}</h2><p class="muted small">${esc(q.desc)}</p>
+      <textarea class="inp" id="nt" placeholder="여기에 적어주세요">${esc(dayRec(d).draft?.[q.id]||'')}</textarea>
+      <div class="small muted" style="text-align:right"><span id="nc">0</span> / ${q.n}자 이상</div>
+      <div class="navrow"><button class="btn ghost" id="mx">닫기</button><button class="btn" id="ok" disabled>기록 제출</button></div>`));
+    const nt=$('#nt'), up=()=>{ const n=nt.value.trim().length; $('#nc').textContent=n; $('#ok').disabled = n<q.n; const r=dayRec(d); (r.draft||(r.draft={}))[q.id]=nt.value; save(); };
+    nt.oninput=up; up(); nt.focus();
+    $('#mx').onclick=closeModal; $('#ok').onclick=()=>{ const v=nt.value.trim(); closeModal(); complete(q, v); };
+  }
+  if(q.v==='timer'){
+    if(!(S.timer && S.timer.qid===q.id && S.timer.d===d)){
+      modal(win('QUEST · TIMER', `<h2>${esc(q.title)}</h2><p class="muted small">${esc(q.desc)}</p>
+        <p class="small muted">타이머를 끝까지 채워야 완료할 수 있어요. 화면을 꺼도 시간은 계속 흐릅니다.</p>
+        <div class="navrow"><button class="btn ghost" id="mx">취소</button><button class="btn" id="ok">${q.n}분 시작</button></div>`));
+      $('#mx').onclick=closeModal; $('#ok').onclick=()=>{ S.timer={qid:q.id, d, end:Date.now()+q.n*60e3}; save(); openQuest(q); };
+      return;
+    }
+    const total=q.n*60e3, C=2*Math.PI*90;
+    modal(win('QUEST · IN PROGRESS', `<h2 style="text-align:center">${esc(q.title)}</h2>
+      <svg class="ring" width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="90" fill="none" stroke="rgba(79,195,255,.15)" stroke-width="8"/>
+      <circle id="rg" cx="110" cy="110" r="90" fill="none" stroke="#4fc3ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" transform="rotate(-90 110 110)" style="filter:drop-shadow(0 0 6px #4fc3ff)"/></svg>
+      <div class="timer-t glow" id="tt">--:--</div>
+      <div class="navrow"><button class="btn ghost" id="gv">포기</button><button class="btn ghost" id="mx">닫기</button><button class="btn" id="ok" disabled>완료 인증</button></div>`));
+    const tick=()=>{ const left=Math.max(0,S.timer.end-Date.now()); const s=Math.ceil(left/1000);
+      $('#tt').textContent = pad(Math.floor(s/60))+':'+pad(s%60);
+      $('#rg').setAttribute('stroke-dashoffset', C*(left/total));
+      if(left<=0){ $('#ok').disabled=false; $('#tt').textContent='CLEAR'; clearInterval(timerTick); if(navigator.vibrate) navigator.vibrate([60,40,60]); } };
+    clearInterval(timerTick); tick(); timerTick=setInterval(tick, 250);
+    $('#mx').onclick=()=>{ closeModal(); render(); };
+    $('#gv').onclick=()=>{ S.timer=null; save(); closeModal(); render(); };
+    $('#ok').onclick=()=>{ S.timer=null; save(); closeModal(); complete(q); };
+  }
+}
+
+function openSwap(){
+  const d=today(), rec=dayRec(d), p=p_(), list=genDaily(d);
+  const cand=list.filter(q=>!rec.done[q.id] && !MIS[q.id].habit);
+  modal(win('QUEST SWAP', `<p>바꾸고 싶은 퀘스트를 고르세요. 오늘 하루 1번만 가능해요.</p>${cand.map(q=>`<button class="opt" data-v="${q.id}">${esc(q.title)}</button>`).join('')}
+    <button class="btn ghost" id="mx" style="margin-top:8px">취소</button>`));
+  $('#mx').onclick=closeModal;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const from=b.dataset.v, ids=list.map(q=>q.id);
+    const pool=MISSIONS.filter(m=>!ids.includes(m.id) && !m.habit && (!m.cond||m.cond(p)) && m.area===MIS[from].area);
+    const pool2=pool.length?pool:MISSIONS.filter(m=>!ids.includes(m.id) && !m.habit && (!m.cond||m.cond(p)) && p.areas.includes(m.area));
+    const to=pool2[Math.floor(Math.random()*pool2.length)];
+    if(!to){ toast('교체할 퀘스트가 없어요'); return; }
+    rec.swap={from, to:to.id}; save(); closeModal(); toast(`<b>퀘스트 교체</b> · ${esc(inst(to,tierFor(d)).title)}`); render();
+  });
+}
+
+function openUrge(){
+  const d=today(), rec=dayRec(d); const used=rec.urge||0;
+  const steps=['자리에서 잠깐 멈추세요. 지금 충동은 몇 점인가요? (1~10)','충동이 몸 어디에서 느껴지는지 찾아보세요. 가슴? 손? 머리?','참으려 하지도, 따르려 하지도 말고 파도처럼 바라보세요.','충동은 올라왔다가 정점을 찍고 내려갑니다. 숨을 길게 내쉬세요.','지금 충동은 몇 점인가요? 처음보다 낮아졌다면 이긴 거예요.'];
+  modal(win('URGE SURFING', `<h2>충동 파도타기</h2><p class="small muted">충동을 억누르는 대신 관찰하는 기법이에요. 3분만 함께 해요.</p>
+    <div class="wave"><svg viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 60 Q25 20 50 60 T100 60 T150 60 T200 60 T250 60 T300 60 T350 60 T400 60 V90 H0Z" fill="rgba(79,195,255,.25)" stroke="#4fc3ff"/></svg></div>
+    <p id="us" style="min-height:52px">${steps[0]}</p><div class="bignum glow" id="ut" style="font-size:32px">3:00</div>
+    ${p_().replace?`<div class="notice c small">끝나면 → <b>${REPL[p_().replace]}</b></div>`:''}
+    <div class="navrow"><button class="btn ghost" id="mx">닫기</button><button class="btn" id="ok" disabled>충동이 지나갔다</button></div>
+    <p class="small muted">${used>=3?'오늘 보상은 모두 받았어요 (기록은 계속 남아요)':`보상 +15 XP · 정신력 (오늘 ${3-used}회 남음)`}</p>`));
+  const end=Date.now()+180e3; clearInterval(timerTick);
+  timerTick=setInterval(()=>{ const left=Math.max(0,end-Date.now()), s=Math.ceil(left/1000);
+    $('#ut').textContent=Math.floor(s/60)+':'+pad(s%60); $('#us').textContent=steps[Math.min(4,Math.floor((180-s)/36))];
+    if(180-s>=60) $('#ok').disabled=false; if(left<=0) clearInterval(timerTick); },250);
+  $('#mx').onclick=closeModal;
+  $('#ok').onclick=()=>{ closeModal(); S.urges=(S.urges||0)+1; rec.urge=used+1; save();
+    if(used<3){ S.log.push({d, id:'urge', t:'충동 파도타기', s:'SPI', x:15, ts:Date.now()}); gain(15,'SPI','충동을 이겨냈습니다'); } else toast('<b>기록 완료</b> · 충동을 이겨냈습니다'); render(); };
+}
+
+function levelUp(fromLv, fromRank){
+  const ri=rankIdx(S.level), rankUp = ri>fromRank;
+  const el=document.createElement('div'); el.className='lvup';
+  el.innerHTML = `<div class="small glow" style="letter-spacing:.3em;font-family:var(--num)">${rankUp?'RANK UP':'LEVEL UP'}</div>
+    <div class="big">${rankUp?`${RANKS[fromRank].r} → ${RANKS[ri].r}`:`Lv.${S.level}`}</div>
+    ${rankUp?`<div class="charbox">${charSVG(ri,'lu')}</div><div class="glow" style="font-weight:700">칭호 획득 · ${RANKS[ri].title}</div>`:`<p class="muted">Lv.${fromLv} → Lv.${S.level} · 모든 능력이 성장했습니다</p>`}
+    <p class="small muted" style="margin-top:20px">화면을 터치해 닫기</p>`;
+  el.onclick=()=>{ el.remove(); render(); };
+  document.body.appendChild(el); if(navigator.vibrate) navigator.vibrate(rankUp?[80,60,160]:60);
+}
+
+function renderLog(){
+  const t=today(); const days=[...Array(14)].map((_,i)=>addDays(t,i-13));
+  const bars=days.map(d=>{ if(d<S.startDay||d>t) return {d,v:0,f:false,none:true};
+    const list=genDaily(d), rec=S.days[d]||{done:{}}; const c=list.filter(q=>rec.done?.[q.id]).length;
+    return {d, v:c/list.length, f:rec.result==='fail'}; });
+  const byStat={}; S.log.forEach(l=>{ if(l.s) byStat[l.s]=(byStat[l.s]||0)+1; });
+  const recent=S.log.slice(-12).reverse();
+  $('#app').innerHTML = win('14-DAY RECORD', `<div class="bars">${bars.map(b=>`<div class="${b.f?'f':''}" title="${b.d}"><i style="height:${b.none?0:Math.max(4,b.v*100)}%"></i></div>`).join('')}</div>
+      <div class="blabels">${bars.map(b=>`<span>${+b.d.slice(8)}</span>`).join('')}</div>`)
+  + win('SUMMARY', `<div class="kv"><div><b>${S.log.filter(l=>l.id!=='urge').length}</b><span>완료한 퀘스트</span></div><div><b>${S.urges||0}</b><span>이겨낸 충동</span></div><div><b>${S.total}</b><span>누적 XP</span></div></div>
+      <div class="chips" style="margin-top:12px">${Object.keys(STATS).map(k=>`<span class="chip ${byStat[k]?'c':''}">${STATS[k]} ${byStat[k]||0}회</span>`).join('')}</div>`)
+  + win('RECENT', recent.length ? recent.map(l=>`<div class="row small" style="margin:6px 0"><span class="muted" style="flex:0 0 78px">${l.d.slice(5)}</span><span style="flex:3">${esc(l.t)}</span><span class="gold" style="flex:0 0 52px;text-align:right">+${l.x}</span></div>`).join('') : '<p class="muted small">아직 기록이 없어요.</p>')
+  + win('RANK CODEX', `<p class="small muted">레벨이 오르면 캐릭터가 이렇게 진화합니다.</p><div class="gallery">${RANKS.map((r,i)=>`<div style="${i>rankIdx(S.level)+1?'filter:brightness(.25) grayscale(1)':''}">${charSVG(i,'g'+i)}<div><b style="color:${r.col}">${r.r}</b> <span class="small muted">Lv.${r.min}+</span></div></div>`).join('')}</div>`)
+  + `<button class="btn ghost" id="csv">기록 CSV 내보내기</button>`;
+  $('#csv').onclick=()=>{
+    const rows=[['date','quest_id','quest','stat','xp','timestamp'], ...S.log.map(l=>[l.d,l.id,l.t,l.s||'',l.x,new Date(l.ts).toISOString()])];
+    download('ascend_log.csv', '﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'), 'text/csv');
+  };
+}
+function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+
+/* ---------- 앱 설치 (PWA) ---------- */
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if(TAB==='set' && S?.profile && !OB) render(); });
+addEventListener('appinstalled', () => { installEvt = null; toast('<b>설치 완료</b> · 홈 화면에서 ASCEND를 열어주세요'); });
+function installBox(){
+  if(isStandalone()) return win('APP', `<p>✓ 앱으로 실행 중이에요.</p><p class="small muted">기록은 이 기기에만 저장돼요. 가끔 백업을 내보내 두세요.</p>`);
+  let how;
+  if(installEvt) how = `<button class="btn" id="inst">홈 화면에 앱 설치</button>`;
+  else if(isIOS()) how = `<ol class="sci"><li><b>Safari</b>로 이 페이지를 열어주세요 (카카오톡·인스타 안 브라우저 X)</li><li>아래쪽 <b>공유 버튼(□↑)</b> 누르기</li><li><b>홈 화면에 추가</b> → 추가</li></ol>
+    <p class="small" style="color:var(--gold)">아이폰은 꼭 홈 화면에 추가해서 쓰세요. Safari에서 그냥 쓰면 오래 안 열었을 때 기록이 지워질 수 있어요.</p>`;
+  else how = `<ol class="sci"><li><b>Chrome</b>으로 이 페이지를 열어주세요</li><li>오른쪽 위 <b>⋮ 메뉴</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></li></ol>`;
+  return win('INSTALL', `<p>앱으로 설치하면 주소창 없이 전체 화면으로 열리고, 인터넷이 없어도 실행돼요.</p>${how}
+    <button class="btn ghost" id="share" style="margin-top:10px">친구에게 링크 공유</button>
+    <p class="small muted">친구가 링크로 들어오면 각자 처음부터 자기 캐릭터를 만들어요. 기록은 각자 기기에만 저장돼요.</p>`);
+}
+function bindInstall(){
+  $('#inst') && ($('#inst').onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); });
+  $('#share') && ($('#share').onclick = async () => {
+    const url = location.href.split('#')[0].split('?')[0];
+    try{ if(navigator.share) await navigator.share({title:'ASCEND', text:'게임처럼 레벨업하는 자기계발 앱, 같이 해보자!', url});
+         else { await navigator.clipboard.writeText(url); toast('<b>링크 복사됨</b> · 카톡에 붙여넣어 보내세요'); } }catch(e){}
+  });
+}
+
+function renderSet(){
+  const p=p_();
+  $('#app').innerHTML = installBox() + win('SETTINGS', `
+    <div class="row"><div><b>HARD MODE</b><div class="small muted">달성 기준 미달 시 XP 패널티 · 연속 기록 즉시 초기화</div></div>
+      <button class="btn ${S.hard?'red':'ghost'}" id="hard" style="flex:0 0 90px">${S.hard?'ON':'OFF'}</button></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <button class="btn" id="re">재평가 퀘스트 (질문 다시 답하기)</button>
+    <p class="small muted">한 달에 한 번 추천 · 레벨·기록은 유지되고 퀘스트만 새로 맞춰집니다.</p>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="ex">백업 내보내기</button><button class="btn ghost" id="im">백업 불러오기</button></div>
+    <input type="file" id="imf" accept=".json" class="hide">
+    <button class="btn red" id="rs" style="margin-top:10px">전체 초기화</button>`)
+  + win('MY PLAN', `<p class="small muted">목표</p>${p.goals.map(g=>`<div>· ${esc(g.text)} <span class="muted small">${GOALT[g.type][0]}${g.due?' · '+g.due:''}</span></div>`).join('')}
+    <p class="small muted" style="margin-top:10px">If-Then 계획</p><div class="notice c small">${esc(p.plan)}</div>
+    ${p.replace?`<div class="notice c small">IF ${p.triggers.map(k=>TRIG[k]).join(' · ')} → THEN ${REPL[p.replace]}</div>`:''}`)
+  + win('SCIENCE', `<p class="small muted">이 앱의 규칙은 다음 연구를 바탕으로 설계했어요.</p><ul class="sci">
+    <li><b>66일 프로그램</b> · 새 행동이 자동화되기까지 평균 약 66일, 사람에 따라 18~254일 (Lally 외, 2010). 하루 놓쳐도 습관 형성에 큰 영향 없음 → 회복 퀘스트</li>
+    <li><b>IF-THEN 표시</b> · 실행 의도(implementation intentions)는 목표 달성률을 높임 (Gollwitzer & Sheeran, 2006)</li>
+    <li><b>장애물 질문</b> · WOOP(소망-결과-장애물-계획), 정신적 대비 + 실행 의도 (Oettingen)</li>
+    <li><b>Lv1이 아주 쉬운 이유</b> · 행동 = 동기 × 능력 × 계기, 어려우면 쉽게 만든다 (Fogg Behavior Model)</li>
+    <li><b>환경 바꾸기 퀘스트</b> · 나쁜 습관은 의지보다 맥락·마찰을 바꿀 때 바뀜 (Wendy Wood)</li>
+    <li><b>충동 파도타기</b> · 충동을 관찰하며 지나가게 두는 마음챙김 기법 (Marlatt · Bowen)</li>
+    <li><b>회복 퀘스트</b> · 실수 후 자기 연민이 개선 동기를 높임 (Breines & Chen, 2012)</li>
+    <li><b>새 출발 알림</b> · 새 주·새 달 같은 시간 이정표가 목표 행동을 늘림 (Dai, Milkman & Riis, 2014)</li>
+    <li><b>즐거운 활동 퀘스트</b> · 행동 활성화(Behavioral Activation)</li>
+    <li><b>수면 퀘스트</b> · 일정한 기상 시간, 침대=잠 (CBT-I 자극 조절)</li></ul>
+    <p class="small muted">이 앱은 의료·심리 치료를 대신하지 않아요. 수면 문제나 우울감이 오래 지속되면 전문가와 상담하세요.</p>`);
+  bindInstall();
+  $('#hard').onclick=()=>{ S.hard=!S.hard; save(); render(); };
+  $('#re').onclick=()=>{ startOB(S.answers); };
+  $('#rs').onclick=()=>{ if(confirm('모든 데이터를 지울까요? 되돌릴 수 없습니다.')){ try{localStorage.removeItem(KEY);}catch(e){} S=null; TAB='quest'; render(); } };
+  $('#ex').onclick=()=>download('ascend_backup.json', JSON.stringify(S), 'application/json');
+  $('#im').onclick=()=>$('#imf').click();
+  $('#imf').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d.profile) throw 0; S=d; save(); toast('<b>백업 복원 완료</b>'); render(); }catch(err){ toast('올바른 백업 파일이 아니에요'); } }); };
+}
+
+/* =========================================================
+   13. 배경 입자
+   ========================================================= */
+(function fx(){
+  const cv=$('#fx'), ctx=cv.getContext('2d'); let W,H,ps=[];
+  const rs=()=>{ W=cv.width=innerWidth*devicePixelRatio; H=cv.height=innerHeight*devicePixelRatio; cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; };
+  rs(); addEventListener('resize',rs);
+  for(let i=0;i<55;i++) ps.push({x:Math.random(),y:Math.random(),s:Math.random()*1.8+.4,v:Math.random()*.0009+.0002,a:Math.random()});
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  (function loop(){ ctx.clearRect(0,0,W,H);
+    for(const p of ps){ p.y-=p.v; if(p.y<-.02){ p.y=1.02; p.x=Math.random(); } p.a+=.02;
+      ctx.globalAlpha=.25+.35*Math.abs(Math.sin(p.a)); ctx.fillStyle=p.s>1.6?'#b6ecff':'#4fc3ff';
+      ctx.beginPath(); ctx.arc(p.x*W,p.y*H,p.s*devicePixelRatio,0,7); ctx.fill(); }
+    requestAnimationFrame(loop); })();
+})();
+
+/* 시작 */
+render();
+// 오프라인 실행 + 저장 공간 보호 요청 (https 또는 localhost에서만 동작)
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && S && S.profile && !OB && !$('#modal').innerHTML) render(); });
+</script>
+</body>
+</html>

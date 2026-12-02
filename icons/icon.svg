@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#16408a"/><stop offset=".55" stop-color="#071330"/><stop offset="1" stop-color="#03050c"/></radialGradient>
+ <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f8ff"/><stop offset=".5" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient>
+ <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g transform="translate(256 256) scale(1.0) translate(-256 -256)">
+ <polygon points="256,56 429,156 429,356 256,456 83,356 83,156" fill="none" stroke="#4fc3ff" stroke-width="10" filter="url(#g)" opacity=".9"/>
+ <polygon points="256,86 403,171 403,341 256,426 109,341 109,171" fill="rgba(79,195,255,.06)" stroke="#4fc3ff" stroke-opacity=".35" stroke-width="3"/>
+ <g filter="url(#g)">
+  <path d="M256 150 L356 262 L318 262 L256 192 L194 262 L156 262 Z" fill="url(#ch)"/>
+  <path d="M256 236 L356 348 L318 348 L256 278 L194 348 L156 348 Z" fill="url(#ch)" opacity=".75"/>
+ </g>
+</g>
+</svg>
