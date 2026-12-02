@@ -2,7 +2,7 @@
    - 앱 파일을 저장해 두고 인터넷이 없어도 실행
    - 인터넷이 있으면 항상 최신 index.html을 받아옴 (업데이트가 바로 반영)
    - 앱을 수정해서 다시 올릴 때는 아래 VERSION 숫자를 올려주세요 */
-const VERSION = 'ascend-v2';
+const VERSION = 'ascend-v4';
 const FONT_CACHE = 'ascend-fonts';
 const APP_FILES = [
   './',
